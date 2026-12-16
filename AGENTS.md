@@ -1,0 +1,71 @@
+# AGENTS.md: 4-evergone.com
+
+Instrucciones para cualquier agente de código (Claude Code, Codex, Cursor…) que trabaje en este repo. Léelo completo antes de tocar código.
+
+## Qué es este proyecto
+Sitio web de **4-Evergone** (control de plagas y cuidado de césped B2B para HOAs, condominios y propiedades comerciales en West Palm Beach / Palm Beach County, Florida). Reemplaza el sitio actual en Squarespace. Lo construye **The Lamb Studio**.
+
+- **Stack:** Laravel 13 · Filament 5 (panel en `/admin`) · Blade · Tailwind CSS 4 + Vite · MySQL (local y Hostinger) · SQLite en memoria para tests.
+- **Fechas:** go-live 30 ene 2027; el plan de Squarespace se renueva el 9 feb 2027 (límite duro).
+- **Decisiones:** `docs/adr/` (léelas antes de proponer cambios de arquitectura). Diseño del sistema: `docs/architecture.md`.
+- **Plan de trabajo:** `docs/plans/roadmap.md` + un archivo por paquete de trabajo (`wp-XX-*.md`).
+- **Bitácora:** `docs/journal.md`.
+
+## Idiomas
+- Documentación, comentarios de arquitectura y commits: **español**.
+- Código, nombres, contenido del sitio y textos del admin: **inglés** (el cliente y su público están en EE. UU.).
+
+## Cómo correr el proyecto (Docker, ver ADR-0007)
+Las laptops del equipo no tienen PHP. Todo comando PHP va dentro del contenedor `app`:
+
+```bash
+docker compose up -d --build                     # app :8000, mysql :3307, mailpit :8025
+docker compose exec app composer install
+docker compose exec app php artisan migrate --seed
+docker compose exec app php artisan test
+docker compose exec app vendor/bin/pint          # formato (obligatorio antes de commit)
+docker compose run --rm vite npm run build       # assets de producción
+docker compose --profile frontend up -d vite     # Vite dev server con HMR (:5173)
+```
+
+Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, una sesión en la nube), puede ejecutar los mismos comandos sin `docker compose exec app`.
+
+## Mapa del código
+| Ruta | Qué hay |
+|---|---|
+| `app/Models/Page.php` | Página: `slug`, `status`, `blocks` (JSON), campos SEO |
+| `app/Filament/Blocks/` | Un archivo por tipo de bloque + `BlockRegistry` |
+| `app/Filament/Resources/Pages/` | Recurso de Filament (formulario en `Schemas/PageForm.php`, tabla en `Tables/PagesTable.php`) |
+| `app/Http/Controllers/PageController.php` | Renderiza páginas publicadas |
+| `routes/web.php` | Ruta catch-all `/{slug}` **al final**; rutas nuevas van antes |
+| `resources/views/components/layouts/site.blade.php` | Layout público (`<x-layouts.site>`) |
+| `resources/views/partials/` | Header y footer del tema (no editables desde el admin) |
+| `resources/views/blocks/<type>.blade.php` | Vista de cada bloque; recibe `$data` |
+| `resources/css/app.css` | Tokens de marca + librería `fe-*` para diseñadores |
+| `config/site.php` | Teléfono, dirección, horario, navegación, footer, redes |
+| `database/seeders/PageSeeder.php` | Páginas mínimas (borrador parafraseado de producción) |
+| `docs/designers/brief.md` | Reglas del bloque HTML para diseñadores y sus agentes |
+
+## Reglas del proyecto (no negociables)
+1. **Teléfono oficial:** `(954) 514-7295` / `tel:+19545147295`. Siempre desde `config('site.phone')`, nunca escrito a mano en vistas.
+2. **Una sola `<h1>` por página.** La pone el bloque `hero`; si la página no tiene hero, la pone `pages/show.blade.php` con el título. Ningún otro bloque emite `<h1>`.
+3. **Títulos sin la marca repetida:** usa `Page::documentTitle()`.
+4. **Audiencia B2B** (juntas de HOA, property managers, CAMs, facilities) y foco geográfico **West Palm Beach / Palm Beach County**. No agregar ciudades de Broward.
+5. **Contenido en base de datos, código en Git.** Nunca escribas migraciones o deploys que sobrescriban contenido existente. Los seeders usan `firstOrCreate`.
+6. **Leads primero a la base**, después email/FieldRoutes por cola (ADR-0004). Nunca llamar APIs externas dentro del request del formulario.
+7. **Bloques nuevos:** clase en `app/Filament/Blocks/` con `TYPE` y `make()`, vista en `resources/views/blocks/`, registro en `BlockRegistry::BLOCKS` y un test que lo renderice.
+8. **Clases para diseñadores:** si agregas o cambias una clase `fe-*`, actualiza `docs/designers/brief.md` en el mismo commit.
+9. **Tests y Pint en verde** antes de dar una tarea por terminada.
+10. **Secretos** solo en `.env` / GitHub Secrets. Nunca en el repo ni en el journal.
+11. **Decisiones de arquitectura nuevas** → ADR nuevo en `docs/adr/` (usa `0000-template.md`). Si cambias una decisión, marca el ADR anterior como reemplazado.
+
+## Al terminar cada sesión
+1. Agrega una entrada al **final** de `docs/journal.md` (fecha, qué se hizo, decisiones, pendientes, problemas).
+2. Actualiza el estado en `docs/plans/roadmap.md` y las casillas del WP correspondiente.
+3. Commit con mensaje en español: `WP-XX: resumen`.
+
+## Filament 5: notas rápidas
+- Formularios en `Filament\Schemas\Schema`; layout (`Section`, `Tabs`, `Grid`) en `Filament\Schemas\Components`; campos en `Filament\Forms\Components`.
+- Acciones de tabla: `recordActions()` y `toolbarActions()` con clases de `Filament\Actions`.
+- `Set`/`Get` en `Filament\Schemas\Components\Utilities`.
+- Ante la duda, revisa `vendor/filament/*/src` en vez de suponer la API de versiones anteriores.

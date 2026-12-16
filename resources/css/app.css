@@ -1,0 +1,185 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views';
+
+/*
+ * Utilidades que el HTML de la base de datos (bloques de diseñadores) puede usar.
+ * Tailwind no ve ese HTML en el build, así que las declaramos aquí (ADR-0003).
+ * Mantener sincronizado con docs/designers/brief.md.
+ */
+@source inline("text-center mx-auto mt-{0,2,4,6,8} mb-{0,2,4,6,8}");
+
+@theme {
+    --color-brand-50: #eef6f0;
+    --color-brand-100: #d6eadb;
+    --color-brand-200: #aed4b8;
+    --color-brand-500: #2f7a4b;
+    --color-brand-700: #1f5636;
+    --color-brand-800: #1a4a2e;
+    --color-brand-900: #12341f;
+
+    --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+    --font-serif: var(--font-dm-serif-display), ui-serif, Georgia, serif;
+}
+
+@layer base {
+    body {
+        @apply bg-white font-sans text-neutral-800 antialiased;
+    }
+
+    h1,
+    h2,
+    h3 {
+        @apply font-serif text-neutral-900;
+    }
+}
+
+/*
+ * Librería fe-* para diseñadores (v0). Ver docs/designers/brief.md.
+ * WP-02 la completa y ajusta al diseño final.
+ */
+@layer components {
+    .fe-container {
+        @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+    }
+
+    .fe-section {
+        @apply py-16 sm:py-20;
+    }
+
+    .fe-section--muted {
+        @apply bg-brand-50;
+    }
+
+    .fe-section--brand {
+        @apply bg-brand-800 text-brand-50;
+    }
+
+    .fe-section--brand h2,
+    .fe-section--brand h3 {
+        @apply text-white;
+    }
+
+    .fe-eyebrow {
+        @apply mb-3 text-sm font-medium tracking-widest text-brand-700 uppercase;
+    }
+
+    .fe-section--brand .fe-eyebrow {
+        @apply text-brand-200;
+    }
+
+    .fe-heading {
+        @apply mb-6 text-3xl leading-tight sm:text-4xl;
+    }
+
+    .fe-lead {
+        @apply mb-8 max-w-3xl text-lg text-neutral-600 sm:text-xl;
+    }
+
+    .fe-section--brand .fe-lead {
+        @apply text-brand-100;
+    }
+
+    .fe-prose {
+        @apply max-w-3xl space-y-4 leading-relaxed;
+    }
+
+    .fe-prose h2 {
+        @apply mt-10 text-2xl;
+    }
+
+    .fe-prose h3 {
+        @apply mt-6 text-xl;
+    }
+
+    .fe-prose ul {
+        @apply list-disc space-y-1 pl-6;
+    }
+
+    .fe-prose ol {
+        @apply list-decimal space-y-1 pl-6;
+    }
+
+    .fe-prose a {
+        @apply text-brand-700 underline;
+    }
+
+    .fe-grid-2 {
+        @apply grid gap-6 md:grid-cols-2;
+    }
+
+    .fe-grid-3 {
+        @apply grid gap-6 md:grid-cols-3;
+    }
+
+    .fe-grid-4 {
+        @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-4;
+    }
+
+    .fe-card {
+        @apply rounded-xl border border-neutral-200 bg-white p-6 shadow-sm;
+    }
+
+    .fe-card h3 {
+        @apply mb-3 text-xl;
+    }
+
+    .fe-stat {
+        @apply flex flex-col;
+    }
+
+    .fe-stat__value {
+        @apply font-serif text-4xl text-brand-800;
+    }
+
+    .fe-section--brand .fe-stat__value {
+        @apply text-white;
+    }
+
+    .fe-stat__label {
+        @apply text-sm text-neutral-600;
+    }
+
+    .fe-section--brand .fe-stat__label {
+        @apply text-brand-100;
+    }
+
+    .fe-btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition;
+    }
+
+    .fe-btn--primary {
+        @apply bg-brand-800 text-white hover:bg-brand-900;
+    }
+
+    .fe-section--brand .fe-btn--primary {
+        @apply bg-white text-brand-800 hover:bg-brand-50;
+    }
+
+    .fe-btn--ghost {
+        @apply border border-current text-brand-800 hover:bg-brand-50;
+    }
+
+    .fe-section--brand .fe-btn--ghost {
+        @apply text-white hover:bg-brand-700;
+    }
+
+    .fe-actions {
+        @apply mt-8 flex flex-wrap gap-3;
+    }
+
+    .fe-list-check {
+        @apply space-y-2;
+    }
+
+    .fe-list-check li {
+        @apply relative pl-7;
+    }
+
+    .fe-list-check li::before {
+        @apply absolute top-0 left-0 font-bold text-brand-500;
+        content: '✓';
+    }
+}

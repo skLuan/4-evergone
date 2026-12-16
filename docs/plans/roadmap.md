@@ -1,0 +1,32 @@
+# Roadmap: migración de 4-evergone.com a Laravel + Filament
+
+**Go-live:** viernes 30 de enero de 2027 · **Límite duro:** el plan de Squarespace se renueva el 9 de febrero de 2027.
+
+El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesión de Claude Code (o de un día de trabajo). Cada WP tiene su archivo en `docs/plans/wp-XX-*.md` con alcance, archivos a tocar y criterios de aceptación. **Orden recomendado = orden de la tabla.** Actualiza la columna *Estado* al cerrar cada sesión.
+
+| WP | Paquete | Depende de | Fecha objetivo | Estado |
+|---|---|---|---|---|
+| 00 | Bootstrap: Laravel 13 + Filament, Docker, modelo Page, páginas sembradas, docs | — | 16 dic | ✅ Hecho |
+| 01 | Entorno local verificado en Windows + repo en GitHub + CI | 00 | 19 dic | ⬜ |
+| 02 | Tema: tokens de marca, layout, header/footer, librería `fe-*` | 01 | 23 dic | ⬜ |
+| 03 | Librería de bloques + saneamiento del bloque HTML | 02 | 30 dic | ⬜ |
+| 04 | Admin: roles, borradores/publicación, versiones, preview | 03 | 6 ene | ⬜ |
+| 05 | SEO: campos, títulos, JSON-LD, sitemap, robots, redirecciones | 04 | 9 ene | ⬜ |
+| 06 | Formularios y leads (assessment + careers), email, anti-spam | 02 | 9 ene | ⬜ |
+| 07 | Integración FieldRoutes (cola, reintentos, logs) | 06 + credenciales del cliente | 16 ene | ⬜ bloqueado |
+| 08 | Deploy: Hostinger staging, GitHub Actions, cron/cola, SMTP + DNS de email | 01 | 23 dic (staging) / 16 ene (prod) | ⬜ |
+| 09 | Migración de contenido (export XML Squarespace, medios, correcciones de auditoría) | 03, 05 | 16 ene | ⬜ |
+| 10 | QA en staging + aprobación del cliente | 05–09 | 23 ene | ⬜ |
+| 11 | Go-live: producción en Hostinger del cliente + cutover DNS | 10 | 30 ene | ⬜ |
+| 12 | Post-lanzamiento + cancelar plan de Squarespace (no el dominio) | 11 | antes del 9 feb | ⬜ |
+
+## Pendientes del cliente (bloquean trabajo)
+- [ ] OK para avanzar y comprar el hosting a su nombre (WP-08, WP-11).
+- [ ] Acceso a la cuenta de Squarespace (DNS del dominio y export XML) (WP-09, WP-11).
+- [ ] Confirmar acceso a la API de FieldRoutes y credenciales; qué objeto crear por lead (WP-07).
+- [ ] Confirmar horario del sábado y si la página de Termites se conserva.
+
+## Gestión
+- Tablero: Notion → The Lamb Studio → Projects and roadmaps → Tasks → vista "4-evergone", tarea "Migration to WordPress — Squarespace → Hostinger". **Esa tarea todavía describe WordPress**: actualizarla al stack de ADR-0001.
+- Bitácora de sesiones: `docs/journal.md`.
+- Prompts listos para cada sesión: `docs/plans/next-session.md`.
