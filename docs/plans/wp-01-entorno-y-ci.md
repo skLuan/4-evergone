@@ -15,7 +15,7 @@ Que cualquiera del equipo clone el repo en Windows, levante Docker y vea el siti
 8. Proteger `main` (PR + CI verde).
 
 ## Criterios de aceptación
-- [ ] `docker compose up` desde cero funciona en Windows sin pasos manuales fuera de los de arriba.
-- [ ] `docker compose exec app php artisan test` en verde.
+- [x] `docker compose up` desde cero funciona en Windows sin pasos manuales fuera de los de arriba.
+- [x] `docker compose exec app php artisan test` en verde.
 - [ ] CI verde en GitHub en el primer PR.
-- [ ] README actualizado si algún paso cambió.
+- [x] README actualizado si algún paso cambió.

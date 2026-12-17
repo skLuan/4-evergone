@@ -8,7 +8,12 @@ x-php: &php
   image: fourevergone-php:8.4
   volumes:
     - ./:/var/www/html
-  env_file: .env
+    # vendor/ vive en un volumen de Docker: sobre el bind mount de Windows (C:\) composer install
+    # tarda más de 10 min y unzip excede el timeout. Ver journal 2026-12-16 (WP-01).
+    - vendor:/var/www/html/vendor
+  # Sin env_file: Laravel lee .env del bind mount. Si se inyecta como variables del contenedor,
+  # tienen prioridad sobre phpunit.xml (los tests irían contra MySQL) y un APP_KEY generado
+  # después del arranque no se ve hasta recrear el contenedor.
   depends_on:
     mysql:
       condition: service_healthy
@@ -18,11 +23,13 @@ services:
     <<: *php
     command: php artisan serve --host=0.0.0.0 --port=8000
     ports:
-      - "8000:8000"
+      - "${APP_PORT:-8000}:8000"
 
   queue:
     <<: *php
     command: php artisan queue:listen --tries=3 --timeout=90
+    environment:
+      CONTAINER_ROLE: queue
     restart: unless-stopped
 
   mysql:
@@ -33,7 +40,7 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
     ports:
-      - "3307:3306"
+      - "${FORWARD_DB_PORT:-3307}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
@@ -45,18 +52,21 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     ports:
-      - "8025:8025"
-      - "1025:1025"
+      - "${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025"
+      - "${FORWARD_MAILPIT_PORT:-1025}:1025"
 
   vite:
     image: node:22-bookworm
     working_dir: /app
     volumes:
       - ./:/app
+      - node_modules:/app/node_modules
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
     ports:
-      - "5173:5173"
+      - "${VITE_PORT:-5173}:5173"
     profiles: ["frontend"]
 
 volumes:
   mysql-data:
+  vendor:
+  node_modules:

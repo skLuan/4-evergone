@@ -14,7 +14,7 @@
 - Comandos PHP dentro de Docker (`docker compose exec app …`), salvo que `php -v` funcione en el entorno.
 - No cambies decisiones de `docs/adr/` en silencio: si algo no encaja, propón un ADR nuevo y pregúntale al usuario.
 - Si necesitas algo del cliente (credenciales, textos, logos), anótalo en "Pendientes del cliente" del roadmap y sigue con lo demás.
-- Cuando dudes de la API de Filament 5 o Laravel 13, lee el código en `vendor/` antes de escribir.
+- Cuando dudes de la API de Filament 5 o Laravel 13, lee el código en `vendor/` antes de escribir (está en un volumen de Docker: `docker compose exec app grep -rn … vendor/…`).
 
 ### Al cerrar
 - Tests + Pint en verde.
