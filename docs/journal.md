@@ -82,3 +82,42 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 
 ### Prompt de continuación
 > Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. **WP-01 está casi cerrado**: el entorno Docker funciona en Windows y el PR https://github.com/skLuan/4-evergone/pull/1 está abierto, pero GitHub Actions no arrancaba por un problema de facturación de la cuenta. Si ya se resolvió, re-ejecuta el CI del PR (`gh run rerun`), confirma que queda verde, mergea con OK del usuario, protege `main` si el plan lo permite y marca WP-01 como ✅. Pregunta al usuario si acepta ADR-0008 (vendor en volumen). Luego sigue con **WP-02** (tema). Recuerda: en Docker, `vendor/` no está en Windows (`docker compose exec app grep … vendor/…`); en esta máquina MySQL está publicado en 3317 (`FORWARD_DB_PORT`).
+
+---
+
+## 2026-12-17 · ADRs 0009–0011 + WP-02 Tema (Claude Code, desktop, worktree `plan-adr`)
+
+### Contexto
+- WP-01 sigue en el PR https://github.com/skLuan/4-evergone/pull/1. El CI **todavía no corre**: el último run (16:20) volvió a fallar con "recent account payments have failed or your spending limit needs to be increased". Lo resuelve el dueño de la cuenta en *Settings → Billing & plans*.
+- Esta rama (`claude/plan-adr-f644b0`) parte de la de WP-01 (`claude/wp-01-docker-windows-e809bc`), porque WP-02 depende de ella. **Mergear el PR #1 antes que el de esta rama.**
+
+### ADRs nuevos (los tres en estado Propuesto)
+- **ADR-0009**: front-end público con Blade + Tailwind y JS nativo mínimo, sin Alpine ni Livewire; fuentes vía `laravel-vite-plugin/fonts` (se descarta `public/fonts`); `/_styleguide` fuera de producción.
+- **ADR-0010**: saneamiento del bloque HTML con `symfony/html-sanitizer`, lista permitida, al guardar y al renderizar. Hallazgo: Filament 5 ya instala el paquete y registra `HtmlSanitizerInterface` en el contenedor con una config que **permite `style`** en todo elemento. Nuestro saneador tiene que construir su propia config.
+- **ADR-0011**: biblioteca de medios propia (`Media` + `MediaResource`, variantes WebP en cola con `intervention/image`, `media_id` en bloques, sin SVG). WP-03 y `architecture.md` se actualizaron para incluirla.
+
+### WP-02: qué se hizo
+- **Tokens** (`resources/css/app.css`): escala `brand-50…950` con `#1a4a2e` en 800, `ink`/`ink-muted`/`line`, acento `flag` `#f2c230` (solo foco sobre fondo oscuro y marcadores de pasos), radios `card`/`control`, foco visible global y `prefers-reduced-motion`.
+- **Librería `fe-*` v1**: se agregaron `fe-section--tight`, `fe-stack`, `fe-split`, `fe-display`, `fe-subheading`, `fe-muted`, `fe-link`, `fe-card--accent`, `fe-quote`/`__author`, `fe-badge`, `fe-callout`, `fe-figure`, `fe-media`, `fe-steps`, `fe-faq` y `fe-table`. Utilidades permitidas: `+ text-balance`, `sr-only`, `mt-12`, `mb-12`.
+- Dirección visual: sin eyebrows en mayúsculas, tarjetas con borde y sin sombra, botones de radio pequeño. Lo memorable: el teléfono como tipografía display gigante en la franja antes del footer.
+- **Header**: enlace "Skip to content", sticky, marca como texto (falta el logo SVG), dropdown de Services con `<details>`, `aria-current` en la página actual, botón de llamada ("Call" en móvil) y **menú móvil** con `aria-expanded`/`aria-controls`, cierre con `Esc` y foco de vuelta al botón.
+- **Footer**: franja de assessment con el teléfono grande, datos de contacto, horario en `<dl>`, tres columnas de navegación, aviso SMS, licencia y redes (con aviso "opens in a new tab" para lectores de pantalla).
+- **JS** (`resources/js/app.js`, ~1 kB): menú móvil, un dropdown a la vez, clic fuera y `Esc`. Sin JS: `<html class="no-js">` oculta el botón del menú y la navegación queda en el footer.
+- **`/_styleguide`**: todas las clases `fe-*`, 404 en producción.
+- **Tests nuevos**: `ThemeTest` (nav completa y teléfono, menú accesible, `aria-current`, footer, sin CDNs, styleguide y su 404 en producción) y `DesignerBriefTest` (unit: brief ↔ CSS ↔ styleguide 1:1). Total: **37 tests en verde**, Pint OK.
+
+### Verificado
+- En navegador con build de producción (servidor aparte en :8010 para no tocar los contenedores de WP-01): home, `/lawn-service` y `/_styleguide` a 375, 800, 1280 y 1366 px. Menú móvil abre y cierra; dropdown y `Esc` funcionan; sin scroll horizontal en móvil.
+- **No verificado**: Lighthouse (no hay Chrome con Lighthouse en el entorno). Medirlo en staging.
+
+### Cómo se trabajó con Docker desde un worktree
+- `compose.yaml` fija `name: fourevergone`, así que `docker compose up` desde otro worktree **reemplaza** los contenedores del otro. Para no pisarlos: `docker compose run --rm --no-deps app …` (tests, Pint) y `docker compose run --rm --no-deps vite npm run build`, que reusan los volúmenes `vendor` y `node_modules`. Para ver el sitio: `docker compose run -d --rm --no-deps --name fourevergone-wp02-preview -p 8010:8000 app php artisan serve --host=0.0.0.0 --port=8000`.
+
+### Pendientes
+- Aceptar o cambiar ADR-0008, 0009, 0010 y 0011 (Lamb).
+- Logo en SVG y favicon (cliente). Copy de la franja del footer ("Request a property assessment…") es nuestra: confirmarla con el cliente o reemplazarla en WP-09.
+- Lighthouse móvil ≥ 90 (WP-02, al tener staging).
+- CI de GitHub (facturación) y merge del PR #1.
+
+### Prompt de continuación
+> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-01 (PR #1) y WP-02 (rama `claude/plan-adr-f644b0`) están hechos pero sin mergear; si el CI ya corre, mergea primero el PR #1 y luego el de WP-02, con OK del usuario. Pregunta si se aceptan ADR-0008 a ADR-0011. Luego sigue con **WP-03** (`docs/plans/wp-03-bloques.md`) según ADR-0010 y ADR-0011: saneador propio (no resolver `HtmlSanitizerInterface` de Filament, que permite `style`), biblioteca de medios y bloques usando las clases de `/_styleguide`. Para correr Docker desde un worktree usa `docker compose run --rm --no-deps …` (ver journal 2026-12-17).

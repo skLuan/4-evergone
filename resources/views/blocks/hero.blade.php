@@ -1,13 +1,13 @@
-<section class="fe-section fe-section--brand">
+<section class="fe-section fe-section--brand pt-20 sm:pt-28">
     <div class="fe-container">
         @if (filled($data['eyebrow'] ?? null))
             <p class="fe-eyebrow">{{ $data['eyebrow'] }}</p>
         @endif
 
-        <h1 class="max-w-4xl text-4xl leading-tight text-white sm:text-5xl lg:text-6xl">{{ $data['heading'] ?? '' }}</h1>
+        <h1 class="fe-display text-white">{{ $data['heading'] ?? '' }}</h1>
 
         @if (filled($data['subheading'] ?? null))
-            <p class="fe-lead mt-6">{{ $data['subheading'] }}</p>
+            <p class="fe-lead mt-6 mb-0">{{ $data['subheading'] }}</p>
         @endif
 
         @if (filled($data['cta_label'] ?? null) || filled($data['secondary_cta_label'] ?? null))
