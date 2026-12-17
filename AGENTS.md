@@ -46,7 +46,9 @@ Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, un
 | `resources/css/app.css` | Tokens de marca + librería `fe-*` para diseñadores |
 | `config/site.php` | Teléfono, dirección, horario, navegación, footer, redes |
 | `database/seeders/PageSeeder.php` | Páginas mínimas (borrador parafraseado de producción) |
-| `docs/designers/brief.md` | Reglas del bloque HTML para diseñadores y sus agentes |
+| `docs/designers/brief.md` | Reglas del bloque HTML para diseñadores y sus agentes (contrato de `fe-*`, lo vigila `DesignerBriefTest`) |
+| `resources/views/styleguide.blade.php` | `/_styleguide`: todas las clases `fe-*` renderizadas (404 en producción) |
+| `resources/js/app.js` | JS público nativo: menú móvil y dropdown (ADR-0009, sin Alpine) |
 
 ## Reglas del proyecto (no negociables)
 1. **Teléfono oficial:** `(954) 514-7295` / `tel:+19545147295`. Siempre desde `config('site.phone')`, nunca escrito a mano en vistas.
