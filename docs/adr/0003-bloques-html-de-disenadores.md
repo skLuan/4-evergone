@@ -1,6 +1,6 @@
 # ADR-0003: Bloques HTML para diseñadores: reglas, saneamiento y roles
 
-- **Estado:** Aceptado (implementación parcial: falta saneamiento y roles, ver WP-03 y WP-04)
+- **Estado:** Aceptado (saneamiento hecho en WP-03, ver ADR-0010; faltan los roles, WP-04)
 - **Fecha:** 2026-12-16
 - **Decide:** Lamb
 

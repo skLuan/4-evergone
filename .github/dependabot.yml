@@ -2,7 +2,7 @@ version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
-    # Sus PRs van a staging para no disparar el CI (ADR-0009); llegan a main con el release.
+    # Sus PRs van a staging para no disparar el CI (ADR-0012); llegan a main con el release.
     target-branch: "staging"
     schedule:
       interval: "monthly"

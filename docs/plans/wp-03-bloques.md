@@ -3,6 +3,10 @@
 ## Objetivo
 Cubrir las secciones que se repiten en el sitio actual con bloques estructurados, y hacer seguro el bloque HTML.
 
+## Antes de los bloques con imagen: biblioteca de medios (ADR-0011)
+- Modelo `Media` + migración, `MediaResource` (subir, `alt` obligatorio, "Copiar URL"), job de variantes WebP 640/1024/1600 con `intervention/image` (GD), componente `<x-media :id>` con `srcset`.
+- Si no cabe en la misma sesión que el saneamiento y los bloques, se parte en WP-03a (medios) y WP-03b (bloques).
+
 ## Bloques a agregar (además de `hero`, `html`, `rich_text`, `cta` del bootstrap)
 | Tipo | Dónde se usa en producción |
 |---|---|
@@ -18,8 +22,8 @@ Cubrir las secciones que se repiten en el sitio actual con bloques estructurados
 | `video` | Video embebido de lawn-service |
 | `form` | Inserta el formulario de assessment o careers (WP-06) |
 
-## Saneamiento del bloque `html` (ADR-0003)
-- Implementar `App\Support\HtmlSanitizer` (recomendado: `symfony/html-sanitizer`) con lista permitida de elementos, atributos (`class`, `href`, `src`, `alt`, `width`, `height`, `loading`, `id`, `aria-*`, `title`, `target`, `rel`) e iframes de YouTube/Vimeo/Google Maps.
+## Saneamiento del bloque `html` (ADR-0003, ADR-0010)
+- Implementar `App\Support\HtmlSanitizer` con `symfony/html-sanitizer` y **config propia** (no la de Filament, que permite `style`) con lista permitida de elementos, atributos (`class`, `href`, `src`, `alt`, `width`, `height`, `loading`, `id`, `aria-*`, `title`, `target`, `rel`) e iframes de YouTube/Vimeo/Google Maps.
 - Sanear al guardar (mutator o `dehydrateStateUsing` del campo) **y** al renderizar (defensa en profundidad).
 - Tests: `<script>`, `onclick`, `javascript:` y `<style>` se eliminan; las clases `fe-*` se conservan.
 
@@ -27,6 +31,7 @@ Cubrir las secciones que se repiten en el sitio actual con bloques estructurados
 `app/Filament/Blocks/*`, `app/Filament/Blocks/BlockRegistry.php`, `resources/views/blocks/*`, `app/Support/HtmlSanitizer.php`, `tests/Feature/*`.
 
 ## Criterios de aceptación
-- [ ] Cada bloque tiene formulario en Filament, vista Blade y un test que lo renderiza.
-- [ ] Ningún bloque genera `<h1>` salvo `hero`.
-- [ ] Tests de saneamiento en verde.
+- [x] Cada bloque tiene formulario en Filament, vista Blade y un test que lo renderiza (`BlocksTest`, que además falla si un bloque del registro no tiene muestra). Excepción: `form` pasa a WP-06.
+- [x] Ningún bloque genera `<h1>` salvo `hero`.
+- [x] Tests de saneamiento en verde (`HtmlSanitizerTest`, también al guardar desde el admin).
+- [x] Biblioteca de medios con variantes WebP y bloqueo de borrado si una página la usa (`MediaLibraryTest`).

@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Filament\Blocks;
+
+use App\Models\Media;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+
+/** Campos que repiten varios bloques: encabezado de sección, fondo e imagen. */
+class BlockFields
+{
+    public const BACKGROUNDS = [
+        'default' => 'White',
+        'muted' => 'Soft green',
+        'brand' => 'Brand green',
+    ];
+
+    /** Eyebrow + título (h2) + intro. @return list<\Filament\Forms\Components\Field> */
+    public static function heading(bool $required = true): array
+    {
+        return [
+            TextInput::make('eyebrow')->maxLength(80)->helperText('Optional short line above the heading. Use only if it adds information.'),
+            TextInput::make('heading')->label('Heading (H2)')->required($required)->maxLength(160),
+            Textarea::make('intro')->rows(2)->maxLength(400),
+        ];
+    }
+
+    public static function background(): Select
+    {
+        return Select::make('background')
+            ->options(self::BACKGROUNDS)
+            ->default('default')
+            ->selectablePlaceholder(false);
+    }
+
+    public static function image(string $name = 'media_id', string $label = 'Image'): Select
+    {
+        return Select::make($name)
+            ->label($label)
+            ->options(fn (): array => Media::pickerOptions())
+            ->searchable()
+            ->helperText('Upload images first in the Media library.');
+    }
+
+    /** Clases de la <section> según el fondo elegido. */
+    public static function sectionClass(array $data, string $extra = ''): string
+    {
+        return trim('fe-section '.match ($data['background'] ?? 'default') {
+            'muted' => 'fe-section--muted',
+            'brand' => 'fe-section--brand',
+            default => '',
+        }.' '.$extra);
+    }
+}

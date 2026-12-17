@@ -8,8 +8,8 @@ El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesi
 |---|---|---|---|---|
 | 00 | Bootstrap: Laravel 13 + Filament, Docker, modelo Page, páginas sembradas, docs | — | 16 dic | ✅ Hecho |
 | 01 | Entorno local verificado en Windows + repo en GitHub + CI | 00 | 19 dic | ✅ Hecho (falta proteger `main`) |
-| 02 | Tema: tokens de marca, layout, header/footer, librería `fe-*` | 01 | 23 dic | ⬜ |
-| 03 | Librería de bloques + saneamiento del bloque HTML | 02 | 30 dic | ⬜ |
+| 02 | Tema: tokens de marca, layout, header/footer, librería `fe-*` | 01 | 23 dic | 🟡 Hecho y mergeado; falta Lighthouse (en staging) y logo del cliente |
+| 03 | Librería de bloques + saneamiento del bloque HTML | 02 | 30 dic | ✅ Hecho (bloque `form` pasa a WP-06) |
 | 04 | Admin: roles, borradores/publicación, versiones, preview | 03 | 6 ene | ⬜ |
 | 05 | SEO: campos, títulos, JSON-LD, sitemap, robots, redirecciones | 04 | 9 ene | ⬜ |
 | 06 | Formularios y leads (assessment + careers), email, anti-spam | 02 | 9 ene | ⬜ |
@@ -25,6 +25,11 @@ El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesi
 - [ ] Acceso a la cuenta de Squarespace (DNS del dominio y export XML) (WP-09, WP-11).
 - [ ] Confirmar acceso a la API de FieldRoutes y credenciales; qué objeto crear por lead (WP-07).
 - [ ] Confirmar horario del sábado y si la página de Termites se conserva.
+- [ ] Logo en SVG y favicon (WP-02). Mientras tanto el header muestra la marca como texto.
+
+## Decisiones abiertas (ADR en estado Propuesto)
+- ADR-0008 `vendor/` en volumen de Docker · ADR-0009 front-end sin framework JS · ADR-0010 saneamiento con `symfony/html-sanitizer` · ADR-0011 biblioteca de medios propia. Lamb las acepta o las cambia (0009–0011 ya están implementadas tal como se propusieron).
+- ADR-0012 (CI solo en el PR a `main`) ya está **Aceptado**. Se escribió como "ADR-0009" en paralelo con el front-end y se renumeró al mergear.
 
 ## Gestión
 - Tablero: Notion → The Lamb Studio → Projects and roadmaps → Tasks → vista "4-evergone", tarea "Migration to WordPress — Squarespace → Hostinger". **Esa tarea todavía describe WordPress**: actualizarla al stack de ADR-0001.

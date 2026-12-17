@@ -20,7 +20,18 @@ class BlockRegistry
         HeroBlock::class,
         HtmlBlock::class,
         RichTextBlock::class,
+        StatsBlock::class,
+        FeatureGridBlock::class,
+        StepsBlock::class,
+        ComparisonBlock::class,
+        CaseStudyBlock::class,
+        BeforeAfterBlock::class,
+        TestimonialsBlock::class,
+        FaqBlock::class,
+        ServiceAreaBlock::class,
+        VideoBlock::class,
         CtaBlock::class,
+        // TODO(WP-06): FormBlock (assessment / careers).
     ];
 
     /** @return list<Block> */
