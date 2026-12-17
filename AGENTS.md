@@ -19,14 +19,16 @@ Sitio web de **4-Evergone** (control de plagas y cuidado de césped B2B para HOA
 Las laptops del equipo no tienen PHP. Todo comando PHP va dentro del contenedor `app`:
 
 ```bash
-docker compose up -d --build                     # app :8000, mysql :3307, mailpit :8025
-docker compose exec app composer install
+docker compose up -d --build                     # app :8000, mysql :3307, mailpit :8025 (puertos en .env)
+docker compose logs -f app                       # 1er arranque: composer install + key:generate automáticos
 docker compose exec app php artisan migrate --seed
 docker compose exec app php artisan test
 docker compose exec app vendor/bin/pint          # formato (obligatorio antes de commit)
 docker compose run --rm vite npm run build       # assets de producción
 docker compose --profile frontend up -d vite     # Vite dev server con HMR (:5173)
 ```
+
+`vendor/` y `node_modules/` viven en volúmenes de Docker (ADR-0008): no existen en la carpeta de Windows. Para leer un paquete usa `docker compose exec app …` (grep, cat) dentro del contenedor.
 
 Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, una sesión en la nube), puede ejecutar los mismos comandos sin `docker compose exec app`.
 
@@ -59,6 +61,11 @@ Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, un
 10. **Secretos** solo en `.env` / GitHub Secrets. Nunca en el repo ni en el journal.
 11. **Decisiones de arquitectura nuevas** → ADR nuevo en `docs/adr/` (usa `0000-template.md`). Si cambias una decisión, marca el ADR anterior como reemplazado.
 
+## Ramas y CI (ADR-0009)
+- El trabajo sale de `staging` y vuelve a `staging`. Los PRs de trabajo apuntan a `staging`, **nunca a `main`**.
+- `main` es producción: solo recibe el PR de release `staging` → `main`. Es lo único que corre GitHub Actions (cuesta dinero).
+- Por eso los tests y Pint **se corren en local (Docker) antes de cada push**; el CI no es la red de seguridad del día a día.
+
 ## Al terminar cada sesión
 1. Agrega una entrada al **final** de `docs/journal.md` (fecha, qué se hizo, decisiones, pendientes, problemas).
 2. Actualiza el estado en `docs/plans/roadmap.md` y las casillas del WP correspondiente.
@@ -68,4 +75,4 @@ Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, un
 - Formularios en `Filament\Schemas\Schema`; layout (`Section`, `Tabs`, `Grid`) en `Filament\Schemas\Components`; campos en `Filament\Forms\Components`.
 - Acciones de tabla: `recordActions()` y `toolbarActions()` con clases de `Filament\Actions`.
 - `Set`/`Get` en `Filament\Schemas\Components\Utilities`.
-- Ante la duda, revisa `vendor/filament/*/src` en vez de suponer la API de versiones anteriores.
+- Ante la duda, revisa `vendor/filament/*/src` (dentro del contenedor: `docker compose exec app grep -rn … vendor/filament`) en vez de suponer la API de versiones anteriores.

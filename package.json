@@ -1,5 +1,6 @@
 {
     "$schema": "https://www.schemastore.org/package.json",
+    "name": "4-evergone",
     "private": true,
     "type": "module",
     "scripts": {

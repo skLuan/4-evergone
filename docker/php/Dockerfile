@@ -15,13 +15,17 @@ RUN install-php-extensions intl zip pdo_mysql gd bcmath exif opcache pcntl
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/zz-app.ini
+COPY --chmod=755 docker/php/entrypoint.sh /usr/local/bin/app-entrypoint
 
 # Usuario no root para que los archivos creados en el volumen no queden como root
 RUN groupadd -g ${GID} app || true \
-    && useradd -m -u ${UID} -g ${GID} -s /bin/bash app || true
+    && useradd -m -u ${UID} -g ${GID} -s /bin/bash app || true \
+    && mkdir -p /var/www/html/vendor \
+    && chown -R ${UID}:${GID} /var/www/html
 
 WORKDIR /var/www/html
 USER app
 
 EXPOSE 8000
+ENTRYPOINT ["app-entrypoint"]
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
