@@ -71,5 +71,14 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 - Aviso cosmético de Vite: `laravel:fonts` sugiere instalar `fontaine` para fallbacks optimizados (WP-02).
 - Laravel Boost (paso 7b del WP, opcional) no se instaló.
 
+### GitHub
+- Repo privado https://github.com/skLuan/4-evergone con `main` (WP-00) y `staging` (= `main`). PR de este WP: https://github.com/skLuan/4-evergone/pull/1.
+- **El CI no corrió:** GitHub no arranca el job (`tests` termina en `failure` sin pasos) con la anotación "The job was not started because recent account payments have failed or your spending limit needs to be increased". Es un problema de facturación de la cuenta `skLuan`, no del workflow. Lo resuelve el dueño de la cuenta en *Settings → Billing & plans*; después, re-ejecutar el run del PR.
+- Mientras tanto se reprodujo el workflow en contenedores limpios (checkout con `git archive`, Node 22 `npm ci && npm run build`, PHP 8.4 `composer install`, `.env.example` → `.env`, `key:generate`, `pint --test`, `php artisan test`): **todo en verde** (99 paquetes npm, build OK, Pint OK, 28 tests en 2,7 s).
+- Proteger `main` (paso 8) queda para cuando el CI corra: si la cuenta es del plan gratuito, GitHub no permite reglas de protección en repos privados (hace falta Pro u organización con Team).
+
 ### Problemas de la sesión
 - El agente esperó ~50 min con sondeos en primer plano (bucles `sleep` + `docker logs`) mientras Composer descargaba. Lección: lanzar la espera con `run_in_background` y dejar que avise, en vez de sondear.
+
+### Prompt de continuación
+> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. **WP-01 está casi cerrado**: el entorno Docker funciona en Windows y el PR https://github.com/skLuan/4-evergone/pull/1 está abierto, pero GitHub Actions no arrancaba por un problema de facturación de la cuenta. Si ya se resolvió, re-ejecuta el CI del PR (`gh run rerun`), confirma que queda verde, mergea con OK del usuario, protege `main` si el plan lo permite y marca WP-01 como ✅. Pregunta al usuario si acepta ADR-0008 (vendor en volumen). Luego sigue con **WP-02** (tema). Recuerda: en Docker, `vendor/` no está en Windows (`docker compose exec app grep … vendor/…`); en esta máquina MySQL está publicado en 3317 (`FORWARD_DB_PORT`).
