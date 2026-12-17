@@ -28,6 +28,7 @@ class HeroBlock
                     TextInput::make('secondary_cta_label')->label('Secondary button label'),
                     TextInput::make('secondary_cta_url')->label('Secondary button URL')->placeholder('tel:+19545147295'),
                 ]),
+                BlockFields::image()->helperText('Optional. Shown next to the heading on desktop and loaded first (it is usually the largest element on screen).'),
             ]);
     }
 }

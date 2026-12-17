@@ -1,6 +1,6 @@
 # ADR-0010: Saneamiento del bloque HTML con `symfony/html-sanitizer`
 
-- **Estado:** Propuesto
+- **Estado:** Propuesto · implementado en WP-03 (`app/Support/HtmlSanitizer.php`)
 - **Fecha:** 2026-12-17
 - **Decide:** Lamb
 
@@ -20,12 +20,15 @@
    - esquemas de URL: `https`, `http`, `mailto`, `tel` y rutas relativas. `javascript:` y `data:` fuera.
    - `iframe` solo con `src` de `www.youtube.com`, `www.youtube-nocookie.com`, `player.vimeo.com` y `www.google.com/maps`.
    - se eliminan siempre `script`, `style`, `link`, `meta`, `object`, `embed`, `form`, `input` y el atributo `style`.
-   - enlaces con `target="_blank"` reciben `rel="noopener noreferrer"`.
+   - imágenes absolutas solo del propio dominio (o de los hosts de embeds): una imagen enlazada desde el CDN de Squarespace u otro sitio se elimina. Las de la biblioteca usan URL relativa (ADR-0011).
+   - el saneador de Symfony quita el tipo `opener` de `rel` y convierte targets con nombre en `_blank`; los navegadores ya aplican `noopener` a `_blank`, así que no se fuerza `rel`.
+   - `svg`, `math`, `template` y `noscript` se eliminan; los atributos `x-*`, `@*` y `data-*` no están en la lista, así que tampoco pasan (ADR-0009).
 3. **Dos puntos de saneamiento** (defensa en profundidad):
    - al guardar: `dehydrateStateUsing` del `CodeEditor` del bloque `html`, para que la base guarde lo que se va a mostrar y el diseñador vea en el editor lo que se eliminó;
    - al renderizar: la vista del bloque pasa por el mismo saneador, por si entra HTML por seeders, importaciones (WP-09) o SQL directo.
 4. Las clases **no** se filtran contra la lista `fe-*`: una clase desconocida no tiene estilo y no es un riesgo.
-5. Tests en `tests/Feature/HtmlSanitizerTest.php`: `<script>`, `onclick`, `javascript:`, `<style>`, `style=""`, iframes de hosts no permitidos y `<h1>` se eliminan o convierten; las clases `fe-*` y los enlaces `tel:` se conservan.
+5. Nota: el saneador codifica algunos caracteres de las URLs (`tel:+1…` sale como `tel:&#43;1…`); el navegador los interpreta igual.
+6. Tests en `tests/Feature/HtmlSanitizerTest.php`: `<script>`, `onclick`, `javascript:`, `<style>`, `style=""`, iframes de hosts no permitidos y `<h1>` se eliminan o convierten; las clases `fe-*` y los enlaces `tel:` se conservan.
 
 ## Alternativas consideradas
 

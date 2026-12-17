@@ -9,7 +9,7 @@ El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesi
 | 00 | Bootstrap: Laravel 13 + Filament, Docker, modelo Page, páginas sembradas, docs | — | 16 dic | ✅ Hecho |
 | 01 | Entorno local verificado en Windows + repo en GitHub + CI | 00 | 19 dic | ✅ Hecho (falta proteger `main`) |
 | 02 | Tema: tokens de marca, layout, header/footer, librería `fe-*` | 01 | 23 dic | 🟡 Hecho en rama `claude/plan-adr-f644b0`; falta Lighthouse y logo |
-| 03 | Librería de bloques + saneamiento del bloque HTML | 02 | 30 dic | ⬜ |
+| 03 | Librería de bloques + saneamiento del bloque HTML | 02 | 30 dic | 🟡 Hecho en rama `claude/plan-adr-f644b0` (sin mergear); bloque `form` pasa a WP-06 |
 | 04 | Admin: roles, borradores/publicación, versiones, preview | 03 | 6 ene | ⬜ |
 | 05 | SEO: campos, títulos, JSON-LD, sitemap, robots, redirecciones | 04 | 9 ene | ⬜ |
 | 06 | Formularios y leads (assessment + careers), email, anti-spam | 02 | 9 ene | ⬜ |

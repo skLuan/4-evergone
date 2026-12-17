@@ -36,7 +36,9 @@ Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, un
 | Ruta | Qué hay |
 |---|---|
 | `app/Models/Page.php` | Página: `slug`, `status`, `blocks` (JSON), campos SEO |
-| `app/Filament/Blocks/` | Un archivo por tipo de bloque + `BlockRegistry` |
+| `app/Filament/Blocks/` | Un archivo por tipo de bloque + `BlockRegistry` + `BlockFields` (encabezado, fondo e imagen comunes) |
+| `app/Support/HtmlSanitizer.php` | Saneador del bloque HTML con config propia (ADR-0010) |
+| `app/Models/Media.php`, `app/Filament/Resources/Media/` | Biblioteca de medios; variantes WebP en `app/Jobs/GenerateMediaVariants.php`; `<x-media :id>` (ADR-0011) |
 | `app/Filament/Resources/Pages/` | Recurso de Filament (formulario en `Schemas/PageForm.php`, tabla en `Tables/PagesTable.php`) |
 | `app/Http/Controllers/PageController.php` | Renderiza páginas publicadas |
 | `routes/web.php` | Ruta catch-all `/{slug}` **al final**; rutas nuevas van antes |

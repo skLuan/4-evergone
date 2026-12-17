@@ -129,3 +129,35 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 
 ### Prompt de continuación
 > Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-01 (PR #1) y WP-02 (rama `claude/plan-adr-f644b0`) están hechos pero sin mergear; si el CI ya corre, mergea primero el PR #1 y luego el de WP-02, con OK del usuario. Pregunta si se aceptan ADR-0008 a ADR-0011. Luego sigue con **WP-03** (`docs/plans/wp-03-bloques.md`) según ADR-0010 y ADR-0011: saneador propio (no resolver `HtmlSanitizerInterface` de Filament, que permite `style`), biblioteca de medios y bloques usando las clases de `/_styleguide`. Para correr Docker desde un worktree usa `docker compose run --rm --no-deps …` (ver journal 2026-12-17).
+
+---
+
+## 2026-12-17 (2) · WP-03 Bloques, saneamiento y biblioteca de medios (Claude Code, desktop, worktree `plan-adr`)
+
+### Qué se hizo
+- **Saneador** `App\Support\HtmlSanitizer` (ADR-0010) con `symfony/html-sanitizer` y **config propia** (la de Filament permite `style`). Lista permitida de elementos y atributos, `h1` → `h2`, imágenes e iframes solo del propio dominio o de YouTube/Vimeo/Google Maps. Se aplica al guardar (`dehydrateStateUsing` del `CodeEditor`) y al renderizar. Registrado como singleton.
+- **Biblioteca de medios** (ADR-0011): tabla `media`, modelo `Media` (metadatos al guardar, URLs relativas, `pagesUsing()`), `MediaResource` en `/admin/media` ("Upload image", alt obligatorio, columna "URL for HTML blocks" copiable, borrado bloqueado si una página usa la imagen), job `GenerateMediaVariants` (WebP 640/1024/1600 sin agrandar, `intervention/image` v4 + GD) y componente `<x-media :id :eager>` con `srcset`.
+- **10 bloques nuevos**: `stats`, `feature_grid`, `steps`, `comparison`, `case_study`, `before_after`, `testimonials`, `faq`, `service_area`, `video`. Campos comunes en `BlockFields` (eyebrow/heading/intro, fondo White/Soft green/Brand green, selector de imagen). `hero` acepta imagen opcional (se carga `eager` + `fetchpriority="high"`). El bloque `form` pasa a WP-06 (anotado en su plan).
+- Bug previo corregido: `hero` y `cta` fallaban con `Undefined array key` si faltaba la URL del botón.
+- Limpieza: se borró `app/Enums/Enums/UserRole.php` (enum vacío que quedó de WP-00).
+- Dependencias: `intervention/image ^4.4`; `symfony/html-sanitizer ^7.4` declarado en `composer.json` (Composer propuso 8.x, que exige PHP 8.4 y mezclaba versiones con el resto de Symfony 7.4).
+- Tests: `HtmlSanitizerTest` (18), `MediaLibraryTest` (8), `BlocksTest` (5; falla si un bloque registrado no tiene muestra). **68 tests en verde**, Pint OK.
+
+### Verificado en navegador (preview en :8010)
+- Página demo con los 12 tipos de bloque: se ve bien en escritorio; variantes WebP servidas.
+- Admin: `/admin/media` lista la imagen con su URL; intentar borrarla estando en uso muestra "This image is in use" y no la borra; el editor de páginas carga los 12 bloques sin errores de consola y guarda ("Saved").
+- Los datos demo (página y la imagen) se borraron al terminar. La base de desarrollo quedó con la migración `media` aplicada.
+
+### Problemas / lecciones
+- **Cola compartida entre worktrees**: la base de desarrollo y el worker `queue` son los de WP-01. El worker tomó el job `GenerateMediaVariants` y falló (la clase no existe en el código de WP-01). Se generaron las variantes con `dispatchSync` y se borró ese `failed_job`. Mientras haya dos worktrees con la misma base, los jobs nuevos de una rama los puede tomar el worker de la otra.
+- En el preview la miniatura del admin no se ve porque `APP_URL` apunta a :8000 (Filament usa la URL del disco). Con el `APP_URL` correcto no pasa.
+- `composer audit` reporta un aviso alto en `guzzlehttp/guzzle` (proxy por header en CLI, sin CVE): ya estaba antes de esta sesión; actualizar con `composer update guzzlehttp/guzzle`.
+
+### Pendientes
+- Aceptar o cambiar ADR-0008 a 0011 (las dos últimas ya están implementadas tal como se propusieron).
+- Mergear en orden: PR #1 (WP-01) → esta rama (WP-02 + WP-03). El CI de GitHub sigue bloqueado por facturación.
+- Lighthouse (WP-02), logo SVG (cliente), copy de la franja del footer.
+- `rich_text` usa el renderizador de Filament, cuyo saneador permite `style` (riesgo bajo: solo CSS). Revisar en WP-04 al abrir el admin a diseñadores.
+
+### Prompt de continuación
+> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-01 (PR #1), WP-02 y WP-03 (rama `claude/plan-adr-f644b0`) están hechos pero sin mergear. Sigue con **WP-04** (`docs/plans/wp-04-admin-roles-versiones.md`): policies admin/designer (incluye `MediaResource`: el diseñador sube y edita imágenes; decidir si puede borrar), `UserResource`, flujo borrador → publicado, `page_versions` con restaurar y preview firmada. Antes de dar acceso a diseñadores, decide qué hacer con `rich_text` (renderizador de Filament permite `style`). Para Docker desde un worktree: `docker compose run --rm --no-deps …`; ojo que el worker `queue` corriendo es el de otro worktree (ver journal 2026-12-17 (2)).
