@@ -16,7 +16,7 @@ Una **sección** del cuerpo de una página de 4-evergone.com. El header y el foo
 2. **Nada de** `<script>`, `<style>`, `<link>`, atributos `style=""`, `onclick`/`on*`, Tailwind por CDN ni frameworks. Se eliminan al guardar.
 3. **No uses `<h1>`**: la página ya tiene uno (lo pone el bloque Hero o el título).
 4. Solo las clases de la lista de abajo. Una clase que no esté en la lista no tiene estilos.
-5. Imágenes: súbelas primero a la biblioteca de medios y usa esa URL. Siempre con `alt` descriptivo, `width` y `height`.
+5. Imágenes: súbelas primero en **Media library** (`/admin/media`) y copia la columna "URL for HTML blocks" (empieza con `/storage/`). Siempre con `alt` descriptivo, `width` y `height`. Una imagen enlazada desde otro sitio (por ejemplo, el CDN de Squarespace) se elimina al guardar.
 6. Enlaces internos relativos (`/contact`, `/lawn-service`).
 7. iframes solo de YouTube, Vimeo o Google Maps.
 8. Nada de JavaScript ni atributos `x-*`/`data-*` para comportamiento: si una sección necesita interacción (tabs, carrusel), pide un bloque al equipo (ADR-0009). Los acordeones se hacen con `fe-faq` y `<details>`.

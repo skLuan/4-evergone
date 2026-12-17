@@ -31,6 +31,7 @@ Cubrir las secciones que se repiten en el sitio actual con bloques estructurados
 `app/Filament/Blocks/*`, `app/Filament/Blocks/BlockRegistry.php`, `resources/views/blocks/*`, `app/Support/HtmlSanitizer.php`, `tests/Feature/*`.
 
 ## Criterios de aceptación
-- [ ] Cada bloque tiene formulario en Filament, vista Blade y un test que lo renderiza.
-- [ ] Ningún bloque genera `<h1>` salvo `hero`.
-- [ ] Tests de saneamiento en verde.
+- [x] Cada bloque tiene formulario en Filament, vista Blade y un test que lo renderiza (`BlocksTest`, que además falla si un bloque del registro no tiene muestra). Excepción: `form` pasa a WP-06.
+- [x] Ningún bloque genera `<h1>` salvo `hero`.
+- [x] Tests de saneamiento en verde (`HtmlSanitizerTest`, también al guardar desde el admin).
+- [x] Biblioteca de medios con variantes WebP y bloqueo de borrado si una página la usa (`MediaLibraryTest`).
