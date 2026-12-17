@@ -17,5 +17,5 @@ Que cualquiera del equipo clone el repo en Windows, levante Docker y vea el siti
 ## Criterios de aceptación
 - [x] `docker compose up` desde cero funciona en Windows sin pasos manuales fuera de los de arriba.
 - [x] `docker compose exec app php artisan test` en verde.
-- [ ] CI verde en GitHub en el primer PR.
+- [x] CI verde en GitHub en el primer PR.
 - [x] README actualizado si algún paso cambió.

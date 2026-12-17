@@ -7,7 +7,7 @@ El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesi
 | WP | Paquete | Depende de | Fecha objetivo | Estado |
 |---|---|---|---|---|
 | 00 | Bootstrap: Laravel 13 + Filament, Docker, modelo Page, páginas sembradas, docs | — | 16 dic | ✅ Hecho |
-| 01 | Entorno local verificado en Windows + repo en GitHub + CI | 00 | 19 dic | 🟡 Docker ✅, repo ✅; CI bloqueado por facturación de GitHub |
+| 01 | Entorno local verificado en Windows + repo en GitHub + CI | 00 | 19 dic | ✅ Hecho (falta proteger `main`) |
 | 02 | Tema: tokens de marca, layout, header/footer, librería `fe-*` | 01 | 23 dic | ⬜ |
 | 03 | Librería de bloques + saneamiento del bloque HTML | 02 | 30 dic | ⬜ |
 | 04 | Admin: roles, borradores/publicación, versiones, preview | 03 | 6 ene | ⬜ |
