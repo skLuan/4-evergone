@@ -35,6 +35,12 @@ Una entrada por sesión, la más reciente al final. Formato: fecha · WP · qué
 - La tarea de Notion todavía dice "Migration to WordPress": actualizarla al nuevo stack.
 - Menú móvil del header no existe todavía (WP-02).
 
+### CI solo al pasar a producción (ADR-0009, decidido por Lamb)
+- Los minutos de Actions cuestan dinero. El workflow `CI` ahora corre solo en PRs hacia `main` (release `staging` → `main`) y a mano (`workflow_dispatch`); se quitaron los disparadores de push a `main`/`staging` y de PRs a otras ramas. `concurrency` cancela runs viejos del mismo PR.
+- Dependabot: PRs contra `staging` y mensuales (antes semanales y contra `main`).
+- Referencia: un run completo dura ~45 s (se factura 1 min).
+- El flujo de ramas quedó en `AGENTS.md`.
+
 ### Prompt de continuación
 > Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. Sigue con **WP-01** (`docs/plans/wp-01-entorno-y-ci.md`): levanta el entorno con Docker en Windows, corrige lo que falle en `compose.yaml`/`Dockerfile`, sube el repo a GitHub y deja el CI en verde. Al terminar, actualiza el journal y el roadmap.
 
@@ -83,4 +89,4 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 - El agente esperó ~50 min con sondeos en primer plano (bucles `sleep` + `docker logs`) mientras Composer descargaba. Lección: lanzar la espera con `run_in_background` y dejar que avise, en vez de sondear.
 
 ### Prompt de continuación
-> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-01 está cerrado (Docker en Windows + repo `skLuan/4-evergone` + CI verde). Si el PR https://github.com/skLuan/4-evergone/pull/1 sigue abierto, pide al usuario el OK para mergearlo. Pendientes sueltos: que el usuario acepte o no ADR-0008 (vendor en volumen), proteger `main` si el plan de GitHub lo permite, revisar el PR de Dependabot de GitHub Actions. Después sigue con **WP-02** (tema: tokens, layout, header/footer, menú móvil, librería `fe-*`). Recuerda: en Docker, `vendor/` no está en Windows (`docker compose exec app grep … vendor/…`); en esta máquina MySQL está en 3317 (`FORWARD_DB_PORT`).
+> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-01 está cerrado (Docker en Windows + repo `skLuan/4-evergone` + CI verde). PR #1 mergeado; `staging` = `main`. A partir de ahora las ramas salen de `staging` y sus PRs van a `staging` (ADR-0009: CI solo en el PR `staging` → `main`). Corre tests y Pint en Docker antes de cada push. Pendientes sueltos: que el usuario acepte o no ADR-0008 (vendor en volumen), proteger `main` si el plan de GitHub lo permite, revisar el PR de Dependabot de GitHub Actions. Después sigue con **WP-02** (tema: tokens, layout, header/footer, menú móvil, librería `fe-*`). Recuerda: en Docker, `vendor/` no está en Windows (`docker compose exec app grep … vendor/…`); en esta máquina MySQL está en 3317 (`FORWARD_DB_PORT`).

@@ -61,6 +61,11 @@ Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, un
 10. **Secretos** solo en `.env` / GitHub Secrets. Nunca en el repo ni en el journal.
 11. **Decisiones de arquitectura nuevas** → ADR nuevo en `docs/adr/` (usa `0000-template.md`). Si cambias una decisión, marca el ADR anterior como reemplazado.
 
+## Ramas y CI (ADR-0009)
+- El trabajo sale de `staging` y vuelve a `staging`. Los PRs de trabajo apuntan a `staging`, **nunca a `main`**.
+- `main` es producción: solo recibe el PR de release `staging` → `main`. Es lo único que corre GitHub Actions (cuesta dinero).
+- Por eso los tests y Pint **se corren en local (Docker) antes de cada push**; el CI no es la red de seguridad del día a día.
+
 ## Al terminar cada sesión
 1. Agrega una entrada al **final** de `docs/journal.md` (fecha, qué se hizo, decisiones, pendientes, problemas).
 2. Actualiza el estado en `docs/plans/roadmap.md` y las casillas del WP correspondiente.

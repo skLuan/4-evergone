@@ -1,13 +1,20 @@
-# CI (WP-01). Mantener php-version igual a docker/php/Dockerfile y a Hostinger.
+# CI (WP-01, ADR-0009). Mantener php-version igual a docker/php/Dockerfile y a Hostinger.
+# Para ahorrar minutos de Actions, los tests corren solo al pasar a producción (PR hacia main)
+# o a mano desde la pestaña Actions. El día a día se prueba en local con Docker antes de subir.
 name: CI
 
 on:
-  push:
-    branches: [main, staging]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+# Si llega un push nuevo al mismo PR, cancela el run anterior en vez de pagar los dos.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   tests:
