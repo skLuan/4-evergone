@@ -1,4 +1,4 @@
-# ADR-0010: Saneamiento del bloque HTML con `symfony/html-sanitizer`
+# ADR-0011: Saneamiento del bloque HTML con `symfony/html-sanitizer`
 
 - **Estado:** Propuesto · implementado en WP-03 (`app/Support/HtmlSanitizer.php`)
 - **Fecha:** 2026-12-17
@@ -20,9 +20,9 @@
    - esquemas de URL: `https`, `http`, `mailto`, `tel` y rutas relativas. `javascript:` y `data:` fuera.
    - `iframe` solo con `src` de `www.youtube.com`, `www.youtube-nocookie.com`, `player.vimeo.com` y `www.google.com/maps`.
    - se eliminan siempre `script`, `style`, `link`, `meta`, `object`, `embed`, `form`, `input` y el atributo `style`.
-   - imágenes absolutas solo del propio dominio (o de los hosts de embeds): una imagen enlazada desde el CDN de Squarespace u otro sitio se elimina. Las de la biblioteca usan URL relativa (ADR-0011).
+   - imágenes absolutas solo del propio dominio (o de los hosts de embeds): una imagen enlazada desde el CDN de Squarespace u otro sitio se elimina. Las de la biblioteca usan URL relativa (ADR-0012).
    - el saneador de Symfony quita el tipo `opener` de `rel` y convierte targets con nombre en `_blank`; los navegadores ya aplican `noopener` a `_blank`, así que no se fuerza `rel`.
-   - `svg`, `math`, `template` y `noscript` se eliminan; los atributos `x-*`, `@*` y `data-*` no están en la lista, así que tampoco pasan (ADR-0009).
+   - `svg`, `math`, `template` y `noscript` se eliminan; los atributos `x-*`, `@*` y `data-*` no están en la lista, así que tampoco pasan (ADR-0010).
 3. **Dos puntos de saneamiento** (defensa en profundidad):
    - al guardar: `dehydrateStateUsing` del `CodeEditor` del bloque `html`, para que la base guarde lo que se va a mostrar y el diseñador vea en el editor lo que se eliminó;
    - al renderizar: la vista del bloque pasa por el mismo saneador, por si entra HTML por seeders, importaciones (WP-09) o SQL directo.

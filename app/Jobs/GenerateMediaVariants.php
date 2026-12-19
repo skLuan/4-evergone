@@ -10,7 +10,7 @@ use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
 
 /**
- * Genera variantes WebP de una imagen (ADR-0011): 640, 1024 y 1600 px de ancho,
+ * Genera variantes WebP de una imagen (ADR-0012): 640, 1024 y 1600 px de ancho,
  * sin agrandar. Si la imagen es más angosta que 640 px se genera una sola, a su ancho.
  */
 class GenerateMediaVariants implements ShouldQueue

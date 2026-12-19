@@ -93,16 +93,16 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 
 ---
 
-## 2026-12-17 · ADRs 0009–0011 + WP-02 Tema (Claude Code, desktop, worktree `plan-adr`)
+## 2026-12-17 · ADRs 0010–0012 + WP-02 Tema (Claude Code, desktop, worktree `plan-adr`)
 
 ### Contexto
 - WP-01 sigue en el PR https://github.com/skLuan/4-evergone/pull/1. El CI **todavía no corre**: el último run (16:20) volvió a fallar con "recent account payments have failed or your spending limit needs to be increased". Lo resuelve el dueño de la cuenta en *Settings → Billing & plans*.
 - Esta rama (`claude/plan-adr-f644b0`) parte de la de WP-01 (`claude/wp-01-docker-windows-e809bc`), porque WP-02 depende de ella. **Mergear el PR #1 antes que el de esta rama.**
 
 ### ADRs nuevos (los tres en estado Propuesto)
-- **ADR-0009**: front-end público con Blade + Tailwind y JS nativo mínimo, sin Alpine ni Livewire; fuentes vía `laravel-vite-plugin/fonts` (se descarta `public/fonts`); `/_styleguide` fuera de producción.
-- **ADR-0010**: saneamiento del bloque HTML con `symfony/html-sanitizer`, lista permitida, al guardar y al renderizar. Hallazgo: Filament 5 ya instala el paquete y registra `HtmlSanitizerInterface` en el contenedor con una config que **permite `style`** en todo elemento. Nuestro saneador tiene que construir su propia config.
-- **ADR-0011**: biblioteca de medios propia (`Media` + `MediaResource`, variantes WebP en cola con `intervention/image`, `media_id` en bloques, sin SVG). WP-03 y `architecture.md` se actualizaron para incluirla.
+- **ADR-0010**: front-end público con Blade + Tailwind y JS nativo mínimo, sin Alpine ni Livewire; fuentes vía `laravel-vite-plugin/fonts` (se descarta `public/fonts`); `/_styleguide` fuera de producción.
+- **ADR-0011**: saneamiento del bloque HTML con `symfony/html-sanitizer`, lista permitida, al guardar y al renderizar. Hallazgo: Filament 5 ya instala el paquete y registra `HtmlSanitizerInterface` en el contenedor con una config que **permite `style`** en todo elemento. Nuestro saneador tiene que construir su propia config.
+- **ADR-0012**: biblioteca de medios propia (`Media` + `MediaResource`, variantes WebP en cola con `intervention/image`, `media_id` en bloques, sin SVG). WP-03 y `architecture.md` se actualizaron para incluirla.
 
 ### WP-02: qué se hizo
 - **Tokens** (`resources/css/app.css`): escala `brand-50…950` con `#1a4a2e` en 800, `ink`/`ink-muted`/`line`, acento `flag` `#f2c230` (solo foco sobre fondo oscuro y marcadores de pasos), radios `card`/`control`, foco visible global y `prefers-reduced-motion`.
@@ -122,21 +122,21 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 - `compose.yaml` fija `name: fourevergone`, así que `docker compose up` desde otro worktree **reemplaza** los contenedores del otro. Para no pisarlos: `docker compose run --rm --no-deps app …` (tests, Pint) y `docker compose run --rm --no-deps vite npm run build`, que reusan los volúmenes `vendor` y `node_modules`. Para ver el sitio: `docker compose run -d --rm --no-deps --name fourevergone-wp02-preview -p 8010:8000 app php artisan serve --host=0.0.0.0 --port=8000`.
 
 ### Pendientes
-- Aceptar o cambiar ADR-0008, 0009, 0010 y 0011 (Lamb).
+- Aceptar o cambiar ADR-0008, 0010, 0011 y 0012 (Lamb).
 - Logo en SVG y favicon (cliente). Copy de la franja del footer ("Request a property assessment…") es nuestra: confirmarla con el cliente o reemplazarla en WP-09.
 - Lighthouse móvil ≥ 90 (WP-02, al tener staging).
 - CI de GitHub (facturación) y merge del PR #1.
 
 ### Prompt de continuación
-> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-01 (PR #1) y WP-02 (rama `claude/plan-adr-f644b0`) están hechos pero sin mergear; si el CI ya corre, mergea primero el PR #1 y luego el de WP-02, con OK del usuario. Pregunta si se aceptan ADR-0008 a ADR-0011. Luego sigue con **WP-03** (`docs/plans/wp-03-bloques.md`) según ADR-0010 y ADR-0011: saneador propio (no resolver `HtmlSanitizerInterface` de Filament, que permite `style`), biblioteca de medios y bloques usando las clases de `/_styleguide`. Para correr Docker desde un worktree usa `docker compose run --rm --no-deps …` (ver journal 2026-12-17).
+> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-01 (PR #1) y WP-02 (rama `claude/plan-adr-f644b0`) están hechos pero sin mergear; si el CI ya corre, mergea primero el PR #1 y luego el de WP-02, con OK del usuario. Pregunta si se aceptan ADR-0008 a ADR-0012. Luego sigue con **WP-03** (`docs/plans/wp-03-bloques.md`) según ADR-0011 y ADR-0012: saneador propio (no resolver `HtmlSanitizerInterface` de Filament, que permite `style`), biblioteca de medios y bloques usando las clases de `/_styleguide`. Para correr Docker desde un worktree usa `docker compose run --rm --no-deps …` (ver journal 2026-12-17).
 
 ---
 
 ## 2026-12-17 (2) · WP-03 Bloques, saneamiento y biblioteca de medios (Claude Code, desktop, worktree `plan-adr`)
 
 ### Qué se hizo
-- **Saneador** `App\Support\HtmlSanitizer` (ADR-0010) con `symfony/html-sanitizer` y **config propia** (la de Filament permite `style`). Lista permitida de elementos y atributos, `h1` → `h2`, imágenes e iframes solo del propio dominio o de YouTube/Vimeo/Google Maps. Se aplica al guardar (`dehydrateStateUsing` del `CodeEditor`) y al renderizar. Registrado como singleton.
-- **Biblioteca de medios** (ADR-0011): tabla `media`, modelo `Media` (metadatos al guardar, URLs relativas, `pagesUsing()`), `MediaResource` en `/admin/media` ("Upload image", alt obligatorio, columna "URL for HTML blocks" copiable, borrado bloqueado si una página usa la imagen), job `GenerateMediaVariants` (WebP 640/1024/1600 sin agrandar, `intervention/image` v4 + GD) y componente `<x-media :id :eager>` con `srcset`.
+- **Saneador** `App\Support\HtmlSanitizer` (ADR-0011) con `symfony/html-sanitizer` y **config propia** (la de Filament permite `style`). Lista permitida de elementos y atributos, `h1` → `h2`, imágenes e iframes solo del propio dominio o de YouTube/Vimeo/Google Maps. Se aplica al guardar (`dehydrateStateUsing` del `CodeEditor`) y al renderizar. Registrado como singleton.
+- **Biblioteca de medios** (ADR-0012): tabla `media`, modelo `Media` (metadatos al guardar, URLs relativas, `pagesUsing()`), `MediaResource` en `/admin/media` ("Upload image", alt obligatorio, columna "URL for HTML blocks" copiable, borrado bloqueado si una página usa la imagen), job `GenerateMediaVariants` (WebP 640/1024/1600 sin agrandar, `intervention/image` v4 + GD) y componente `<x-media :id :eager>` con `srcset`.
 - **10 bloques nuevos**: `stats`, `feature_grid`, `steps`, `comparison`, `case_study`, `before_after`, `testimonials`, `faq`, `service_area`, `video`. Campos comunes en `BlockFields` (eyebrow/heading/intro, fondo White/Soft green/Brand green, selector de imagen). `hero` acepta imagen opcional (se carga `eager` + `fetchpriority="high"`). El bloque `form` pasa a WP-06 (anotado en su plan).
 - Bug previo corregido: `hero` y `cta` fallaban con `Undefined array key` si faltaba la URL del botón.
 - Limpieza: se borró `app/Enums/Enums/UserRole.php` (enum vacío que quedó de WP-00).
@@ -154,7 +154,7 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 - `composer audit` reporta un aviso alto en `guzzlehttp/guzzle` (proxy por header en CLI, sin CVE): ya estaba antes de esta sesión; actualizar con `composer update guzzlehttp/guzzle`.
 
 ### Pendientes
-- Aceptar o cambiar ADR-0008 a 0011 (las dos últimas ya están implementadas tal como se propusieron).
+- Aceptar o cambiar ADR-0008, 0010, 0011 y 0012 (las dos últimas ya están implementadas tal como se propusieron).
 - Mergear en orden: PR #1 (WP-01) → esta rama (WP-02 + WP-03). El CI de GitHub sigue bloqueado por facturación.
 - Lighthouse (WP-02), logo SVG (cliente), copy de la franja del footer.
 - `rich_text` usa el renderizador de Filament, cuyo saneador permite `style` (riesgo bajo: solo CSS). Revisar en WP-04 al abrir el admin a diseñadores.

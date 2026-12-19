@@ -1,4 +1,4 @@
-# ADR-0011: Biblioteca de medios propia en Filament
+# ADR-0012: Biblioteca de medios propia en Filament
 
 - **Estado:** Propuesto · implementado en WP-03
 - **Fecha:** 2026-12-17

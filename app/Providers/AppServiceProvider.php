@@ -12,7 +12,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Una sola instancia: la config del saneador se arma una vez por request (ADR-0010).
+        // Una sola instancia: la config del saneador se arma una vez por request (ADR-0011).
         $this->app->singleton(HtmlSanitizer::class);
     }
 

@@ -1,5 +1,5 @@
 {{--
-    Imagen de la biblioteca de medios (ADR-0011).
+    Imagen de la biblioteca de medios (ADR-0012).
     <x-media :id="$data['media_id']" />  ·  :eager="true" para la imagen principal (LCP).
 --}}
 @props(['id' => null, 'eager' => false, 'sizes' => '(min-width: 768px) 50vw, 100vw', 'width' => 1024])

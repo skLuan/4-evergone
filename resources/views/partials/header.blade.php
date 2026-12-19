@@ -1,7 +1,7 @@
 {{--
     Header del tema (no editable desde el admin). Navegación en config/site.php.
     Sin JS: el dropdown funciona con <details> y el botón del menú móvil se oculta (.no-js);
-    la navegación completa sigue en el footer. Con JS: resources/js/app.js (ADR-0009).
+    la navegación completa sigue en el footer. Con JS: resources/js/app.js (ADR-0010).
     TODO(cliente): logo en SVG; mientras tanto, la marca va como texto.
 --}}
 @php

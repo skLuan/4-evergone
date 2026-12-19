@@ -1,4 +1,4 @@
-# ADR-0009: Front-end público con Blade + Tailwind y JS mínimo sin framework
+# ADR-0010: Front-end público con Blade + Tailwind y JS mínimo sin framework
 
 - **Estado:** Propuesto
 - **Fecha:** 2026-12-17

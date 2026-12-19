@@ -6,7 +6,7 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizer as SymfonySanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
 /**
- * Sanea el HTML de los bloques de diseñadores (ADR-0003, ADR-0010).
+ * Sanea el HTML de los bloques de diseñadores (ADR-0003, ADR-0011).
  *
  * Construye su PROPIA configuración: no resolver HtmlSanitizerInterface del contenedor,
  * porque Filament lo registra con una config para su RichEditor que permite `style`.

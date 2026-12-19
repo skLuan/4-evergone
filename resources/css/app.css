@@ -13,7 +13,7 @@
 @source inline("text-center text-balance mx-auto sr-only mt-{0,2,4,6,8,12} mb-{0,2,4,6,8,12}");
 
 /*
- * Tokens de marca (WP-02, ADR-0009).
+ * Tokens de marca (WP-02, ADR-0010).
  * forest = #1a4a2e (brand-800), el verde oficial. flag = amarillo de bandera de marcaje,
  * solo para foco sobre fondo oscuro y marcadores; nunca para texto sobre blanco.
  */
@@ -403,7 +403,7 @@
 
 /*
  * Clases del tema (header, footer). No son para diseñadores: no están en el brief.
- * El estado abierto/cerrado lo maneja resources/js/app.js (ADR-0009).
+ * El estado abierto/cerrado lo maneja resources/js/app.js (ADR-0010).
  */
 @layer components {
     .site-nav-link {

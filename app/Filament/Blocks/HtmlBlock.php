@@ -10,7 +10,7 @@ use Filament\Forms\Components\TextInput;
 
 /**
  * HTML libre para diseñadores (ADR-0003). Reglas en docs/designers/brief.md.
- * Se sanea al guardar y otra vez al renderizar (ADR-0010).
+ * Se sanea al guardar y otra vez al renderizar (ADR-0011).
  */
 class HtmlBlock
 {

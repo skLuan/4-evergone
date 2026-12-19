@@ -28,7 +28,7 @@ El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesi
 - [ ] Logo en SVG y favicon (WP-02). Mientras tanto el header muestra la marca como texto.
 
 ## Decisiones abiertas (ADR en estado Propuesto)
-- ADR-0008 `vendor/` en volumen de Docker · ADR-0009 front-end sin framework JS · ADR-0010 saneamiento con `symfony/html-sanitizer` · ADR-0011 biblioteca de medios propia. Lamb las acepta o las cambia antes de WP-03.
+- ADR-0008 `vendor/` en volumen de Docker · ADR-0010 front-end sin framework JS · ADR-0011 saneamiento con `symfony/html-sanitizer` · ADR-0012 biblioteca de medios propia. Lamb las acepta o las cambia antes de WP-03.
 
 ## Gestión
 - Tablero: Notion → The Lamb Studio → Projects and roadmaps → Tasks → vista "4-evergone", tarea "Migration to WordPress — Squarespace → Hostinger". **Esa tarea todavía describe WordPress**: actualizarla al stack de ADR-0001.

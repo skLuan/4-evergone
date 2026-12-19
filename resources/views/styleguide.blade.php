@@ -1,5 +1,5 @@
 {{--
-    Guía de estilos (ADR-0009). Muestra cada clase fe-* de docs/designers/brief.md.
+    Guía de estilos (ADR-0010). Muestra cada clase fe-* de docs/designers/brief.md.
     Solo fuera de producción. Si agregas una clase fe-*, agrégala aquí y en el brief.
     Los textos son de muestra: no son copy del cliente.
 --}}

@@ -70,7 +70,7 @@ pages            id, title, slug UNIQUE, status (draft|published), blocks JSON,
                  schema_type, published_at, timestamps
 page_versions    id, page_id FK, user_id FK, blocks JSON, meta JSON, created_at      (WP-04)
 media            id, disk, path, filename, mime_type, size, width, height, alt, caption,
-                 variants JSON, uploaded_by FK, timestamps                            (WP-03, ADR-0011)
+                 variants JSON, uploaded_by FK, timestamps                            (WP-03, ADR-0012)
 redirects        id, from_path UNIQUE, to_path, status_code (301|302), hits, timestamps (WP-05)
 leads            id, form (assessment|contact), name, email, phone, company,
                  property_type, property_address, city, message, source_url,

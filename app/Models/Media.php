@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Imagen de la biblioteca de medios (ADR-0011).
+ * Imagen de la biblioteca de medios (ADR-0012).
  *
  * Los bloques estructurados guardan su id en una clave `media_id` (o `*_media_id`);
  * el bloque HTML usa la URL relativa de url().

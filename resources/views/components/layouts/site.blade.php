@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    {{-- Antes del CSS para que el botón del menú móvil no aparezca y desaparezca (ADR-0009). --}}
+    {{-- Antes del CSS para que el botón del menú móvil no aparezca y desaparezca (ADR-0010). --}}
     <script>document.documentElement.classList.replace('no-js', 'js')</script>
     <meta name="theme-color" content="#1a4a2e">
     <title>{{ $title ?? $page?->documentTitle() ?? config('site.name') }}</title>
