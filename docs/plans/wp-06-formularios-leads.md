@@ -20,3 +20,6 @@ Ver ADR-0004.
 - [ ] El campo de licencia aparece y es obligatorio solo para los dos roles de campo (test).
 - [ ] Mailpit recibe la notificación en local.
 - [ ] El CV no es accesible por URL pública.
+
+## Heredado de WP-03
+- Bloque `form` (`App\Filament\Blocks\FormBlock`): elige assessment o careers y renderiza el formulario dentro de una página. Registrarlo en `BlockRegistry` y agregar su muestra en `BlocksTest`.

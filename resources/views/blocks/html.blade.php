@@ -1,2 +1,2 @@
-{{-- HTML de diseñadores (ADR-0003). TODO(WP-03): pasar por App\Support\HtmlSanitizer antes de imprimir. --}}
-{!! $data['html'] ?? '' !!}
+{{-- HTML de diseñadores (ADR-0003). Ya se saneó al guardar; se vuelve a sanear aquí por si entró por otra vía (ADR-0011). --}}
+{!! app(\App\Support\HtmlSanitizer::class)->sanitize($data['html'] ?? '') !!}

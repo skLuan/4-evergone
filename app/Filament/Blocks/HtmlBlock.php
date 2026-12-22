@@ -2,6 +2,7 @@
 
 namespace App\Filament\Blocks;
 
+use App\Support\HtmlSanitizer;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\CodeEditor;
 use Filament\Forms\Components\CodeEditor\Enums\Language;
@@ -9,9 +10,7 @@ use Filament\Forms\Components\TextInput;
 
 /**
  * HTML libre para diseñadores (ADR-0003). Reglas en docs/designers/brief.md.
- *
- * TODO(WP-03): sanear al guardar y al renderizar con App\Support\HtmlSanitizer.
- * Hasta entonces solo usuarios de confianza deben tener acceso al admin.
+ * Se sanea al guardar y otra vez al renderizar (ADR-0011).
  */
 class HtmlBlock
 {
@@ -30,7 +29,8 @@ class HtmlBlock
                     ->label('HTML')
                     ->language(Language::Html)
                     ->required()
-                    ->helperText('Use only the fe-* classes from the designers brief. No <script>, <style> or <h1>.'),
+                    ->dehydrateStateUsing(fn (?string $state): string => app(HtmlSanitizer::class)->sanitize($state))
+                    ->helperText('Use only the fe-* classes from the designers brief. Scripts, styles, inline style="" and <h1> are removed when you save.'),
             ]);
     }
 }

@@ -26,8 +26,8 @@ Entregables: tokens, header con menú móvil accesible, footer, librería fe-* c
 
 ## WP-03: Bloques + saneamiento
 ```
-Sigue CLAUDE.md. Trabaja en WP-03 (docs/plans/wp-03-bloques.md).
-Primero el saneamiento del bloque html (symfony/html-sanitizer) con sus tests; después los bloques estructurados en el orden de la tabla.
+Sigue CLAUDE.md. Trabaja en WP-03 (docs/plans/wp-03-bloques.md) siguiendo ADR-0011 (saneamiento) y ADR-0012 (medios).
+Primero el saneamiento del bloque html (symfony/html-sanitizer con config propia, no la de Filament) con sus tests; luego la biblioteca de medios; después los bloques estructurados en el orden de la tabla, usando las clases fe-* de /_styleguide.
 Cada bloque: clase en app/Filament/Blocks, vista en resources/views/blocks, registro en BlockRegistry y un test.
 ```
 
