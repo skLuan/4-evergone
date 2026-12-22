@@ -1,9 +1,26 @@
 # Brief para diseñadores y sus agentes (bloque HTML)
 
-> Pega este documento completo como instrucciones de sistema de tu agente antes de pedirle una sección. Estado: **v1** (WP-02). Los bloques estructurados llegan en WP-03.
+> Pega este documento completo como instrucciones de sistema de tu agente antes de pedirle una sección. Estado: **v2** (WP-13): la sección puede traer su propio CSS y JS.
 
 ## Qué estás construyendo
-Una **sección** del cuerpo de una página de 4-evergone.com. El header y el footer ya existen y no se tocan. Tu HTML se pega en un bloque "HTML" dentro del editor de páginas en `/admin`.
+Una **sección** del cuerpo de una página de 4-evergone.com. El header y el footer ya existen y no se tocan. Tu código se pega, completo y de una vez, en un bloque "HTML" dentro del editor de páginas en `/admin`.
+
+## Formato de entrega
+Un solo texto, en este orden. `<style>` y `<script>` son opcionales: si las clases del tema alcanzan, entrega solo HTML.
+
+```html
+<style>
+  selector .assess-card { transition: transform .3s; }
+</style>
+
+<section class="fe-section">…</section>
+
+<script>
+  section.querySelectorAll('.assess-card').forEach((card) => { /* … */ });
+</script>
+```
+
+No entregues una página completa (`<html>`, `<head>`, `<body>`).
 
 ## Marca
 - Verde bosque `#1a4a2e` (primario). Fondo claro, texto oscuro.
@@ -13,16 +30,31 @@ Una **sección** del cuerpo de una página de 4-evergone.com. El header y el foo
 
 ## Reglas del HTML
 1. Solo HTML semántico: `section`, `div`, `h2`–`h4`, `p`, `ul/ol/li`, `a`, `img`, `figure`, `figcaption`, `blockquote`, `table`, `details/summary`.
-2. **Nada de** `<script>`, `<style>`, `<link>`, atributos `style=""`, `onclick`/`on*`, Tailwind por CDN ni frameworks. Se eliminan al guardar.
+2. También se permiten `button`, `svg`, `canvas`, `video`, `style=""`, `data-*` y `aria-*`. **Nada de** `<link>`, `onclick`/`on*`, `javascript:`, `<form>`, `<input>`, Tailwind por CDN ni frameworks: no se muestran, y el editor avisa qué quitó.
 3. **No uses `<h1>`**: la página ya tiene uno (lo pone el bloque Hero o el título).
-4. Solo las clases de la lista de abajo. Una clase que no esté en la lista no tiene estilos.
-5. Imágenes: súbelas primero en **Media library** (`/admin/media`) y copia la columna "URL for HTML blocks" (empieza con `/storage/`). Siempre con `alt` descriptivo, `width` y `height`. Una imagen enlazada desde otro sitio (por ejemplo, el CDN de Squarespace) se elimina al guardar.
+4. **Primero las clases de la lista de abajo.** Escribe CSS propio solo para lo que no cubren, con nombres de clase propios que no empiecen con `fe-`.
+5. Imágenes: súbelas primero en **Media library** (`/admin/media`) y copia la columna "URL for HTML blocks" (empieza con `/storage/`). Siempre con `alt` descriptivo, `width` y `height`. Una imagen enlazada desde otro sitio (por ejemplo, el CDN de Squarespace) no se muestra.
 6. Enlaces internos relativos (`/contact`, `/lawn-service`).
 7. iframes solo de YouTube, Vimeo o Google Maps.
-8. Nada de JavaScript ni atributos `x-*`/`data-*` para comportamiento: si una sección necesita interacción (tabs, carrusel), pide un bloque al equipo (ADR-0010). Los acordeones se hacen con `fe-faq` y `<details>`.
+8. Los acordeones se hacen con `fe-faq` y `<details>`, sin JavaScript.
 
-## Clases disponibles (v1)
-Puedes verlas todas renderizadas en `/_styleguide` (local y staging). Una clase que no esté en esta tabla no tiene estilos. **Esta tabla es el contrato**: un test compara la tabla con `resources/css/app.css` y falla si no coinciden.
+## Reglas del CSS (`<style>`)
+1. Solo afecta a tu sección. **`selector`** es la sección completa: `selector { … }`, `selector .card { … }`. Un `h2 { … }` cambia solo los `h2` de tu sección.
+2. Usa los colores del tema: `var(--color-brand-700)` y los demás tokens de `resources/css/app.css`.
+3. Ponle un prefijo propio a cada `@keyframes` (`assess-fade-in`, no `fadeIn`): esos nombres son de toda la página.
+4. Sin `@import`, sin fuentes externas y sin imágenes de otros sitios.
+5. Diseña para móvil (375 px), tablet (768 px) y escritorio (1280 px).
+
+## Reglas del JavaScript (`<script>`)
+1. **`section`** es el elemento de tu sección. Busca dentro de él: `section.querySelector('.card')`.
+2. El script corre cuando el HTML de tu sección ya existe. No uses `DOMContentLoaded` ni `window.onload`.
+3. Librerías disponibles: **GSAP** y **ScrollTrigger**. Se cargan solas si las usas (`gsap.to(…)`); no agregues `<script src>`. Cualquier otra se ignora.
+4. **El contenido se debe leer aunque el script falle.** Si algo empieza oculto, escóndelo solo bajo `.js`: `.js .assess-card { opacity: 0; }`.
+5. Respeta a quien pide menos movimiento: `if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;`. Si usaste `.js` para ocultar, muestra el contenido antes de salir.
+6. No envíes ni guardes datos (`fetch`, cookies, `localStorage`) y no toques nada fuera de tu sección. Un admin lee el script antes de publicarlo.
+
+## Clases disponibles
+Puedes verlas todas renderizadas en `/_styleguide` (local y staging). Otra clase no tiene estilos, salvo que la definas en tu `<style>`. **Esta tabla es el contrato**: un test compara la tabla con `resources/css/app.css` y falla si no coinciden.
 
 ### Estructura
 | Clase | Uso |

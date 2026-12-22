@@ -1,4 +1,4 @@
-@props(['page' => null, 'title' => null])
+@props(['page' => null, 'title' => null, 'isPreview' => false])
 <!DOCTYPE html>
 <html lang="en" class="no-js">
 <head>
@@ -19,8 +19,13 @@
     @endif
     {{-- TODO(WP-05): Open Graph, JSON-LD LocalBusiness/PestControl, GA4/GTM --}}
 
-    @fonts
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if ($isPreview)
+        @include('partials.preview-assets')
+        <script defer src="{{ Vite::asset('resources/js/app.js') }}"></script>
+    @else
+        @fonts
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
 </head>
 <body class="flex min-h-screen flex-col">
     @include('partials.header')

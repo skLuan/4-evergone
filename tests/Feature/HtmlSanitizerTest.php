@@ -2,19 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Resources\Pages\Pages\EditPage;
-use App\Models\Page;
-use App\Models\User;
 use App\Support\HtmlSanitizer;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
+/** Saneador del texto enriquecido. El de las secciones HTML se prueba en SectionCodeTest. */
 class HtmlSanitizerTest extends TestCase
 {
-    use RefreshDatabase;
-
     private function clean(string $html): string
     {
         return app(HtmlSanitizer::class)->sanitize($html);
@@ -86,37 +80,5 @@ class HtmlSanitizerTest extends TestCase
 
         $this->assertStringNotContainsString('<h1', $clean);
         $this->assertStringContainsString('<h2 class="fe-heading">Title</h2>', $clean);
-    }
-
-    public function test_html_block_is_sanitized_when_rendered(): void
-    {
-        $this->withoutVite();
-
-        $page = Page::create([
-            'title' => 'Test', 'slug' => 'sanitizer-test', 'status' => 'published',
-            'blocks' => [['type' => 'html', 'data' => ['html' => '<p class="fe-lead">Safe</p><script>alert(1)</script>']]],
-        ]);
-
-        $this->get($page->path())
-            ->assertOk()
-            ->assertSee('<p class="fe-lead">Safe</p>', escape: false)
-            ->assertDontSee('alert(1)', escape: false);
-    }
-
-    public function test_html_block_is_sanitized_when_saved_from_the_admin(): void
-    {
-        $page = Page::create(['title' => 'Test', 'slug' => 'save-test', 'status' => 'draft', 'blocks' => []]);
-        $this->actingAs(User::factory()->admin()->create());
-
-        Livewire::test(EditPage::class, ['record' => $page->getKey()])
-            ->fillForm(['blocks' => [
-                'block-1' => ['type' => 'html', 'data' => ['label' => 'x', 'html' => '<p class="fe-lead" style="color:red" onclick="x()">Safe</p><script>alert(1)</script>']],
-            ]])
-            ->call('save')
-            ->assertHasNoFormErrors();
-
-        $stored = $page->fresh()->blocks[0]['data']['html'];
-
-        $this->assertSame('<p class="fe-lead">Safe</p>', $stored);
     }
 }

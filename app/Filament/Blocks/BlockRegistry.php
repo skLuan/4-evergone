@@ -2,6 +2,7 @@
 
 namespace App\Filament\Blocks;
 
+use App\Filament\Components\SectionWorkspace;
 use Filament\Forms\Components\Builder\Block;
 
 /**
@@ -37,7 +38,14 @@ class BlockRegistry
     /** @return list<Block> */
     public static function make(): array
     {
-        return array_map(fn (string $block) => $block::make(), self::BLOCKS);
+        return array_map(function (string $class): Block {
+            $block = $class::make();
+
+            // Todos los bloques tienen Edit / Split / Preview (ADR-0019).
+            return $block->schema([
+                SectionWorkspace::make($class::TYPE)->schema($block->getDefaultChildComponents()),
+            ]);
+        }, self::BLOCKS);
     }
 
     /** @return list<string> */

@@ -1,0 +1,156 @@
+/* Editor de páginas del panel (ADR-0015, ADR-0019). CSS simple: el panel no compila nuestro Tailwind. */
+
+.sw-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.sw-group {
+    display: inline-flex;
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.sw-button {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    cursor: pointer;
+}
+
+.sw-button:hover {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.sw-button:focus-visible {
+    outline: 2px solid #2f7a4b;
+    outline-offset: -2px;
+}
+
+.sw-button[aria-pressed='true'] {
+    background: #1a4a2e;
+    color: #fff;
+}
+
+.sw-status {
+    font-size: 0.8125rem;
+    opacity: 0.7;
+}
+
+.sw-panes {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.sw-panes > * {
+    min-width: 0;
+}
+
+/* El preview acompaña al código mientras se recorre el formulario. */
+@media (min-width: 64rem) {
+    .sw-panes[data-mode='split'] {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .sw-panes[data-mode='split'] .sw-preview {
+        position: sticky;
+        top: 5rem;
+    }
+}
+
+.sw-stage {
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.sw-frame-box {
+    margin-inline: auto;
+}
+
+.sw-frame {
+    display: block;
+    max-width: none;
+    border: 0;
+    background: #fff;
+    transform-origin: 0 0;
+}
+
+.sw-notes {
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.sw-notes li {
+    padding: 0.375rem 0.75rem;
+    border-left: 3px solid #d29a12;
+    margin-bottom: 0.375rem;
+    background: color-mix(in srgb, #d29a12 10%, transparent);
+    overflow-wrap: anywhere;
+}
+
+.sw-notes .sw-note-error {
+    border-color: #dc2626;
+    background: color-mix(in srgb, #dc2626 10%, transparent);
+}
+
+.sce {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.sce-parts {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.sce-parts .sw-button {
+    padding: 0.75rem;
+}
+
+.sce .cm-editor {
+    height: 32rem;
+    max-height: 75vh;
+    font-size: 0.8125rem;
+}
+
+.sce .cm-scroller {
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
+
+.sce .cm-dimmed {
+    opacity: 0.3;
+}
+
+.script-review pre {
+    max-height: 18rem;
+    overflow: auto;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, currentColor 7%, transparent);
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.script-review section + section {
+    margin-top: 1.25rem;
+}
+
+.script-review h3 {
+    font-weight: 600;
+    margin-bottom: 0.375rem;
+}

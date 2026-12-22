@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Pages\Schemas;
 
 use App\Filament\Blocks\BlockRegistry;
 use App\Models\Page;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -54,6 +55,24 @@ class PageForm
                                     ->label('Page body')
                                     ->blocks(BlockRegistry::make())
                                     ->addActionLabel('Add block')
+                                    ->hintActions([
+                                        Action::make('previewAll')
+                                            ->label('Preview all')
+                                            ->icon('heroicon-o-eye')
+                                            ->alpineClickHandler("\$dispatch('builder-expand', 'data.blocks'); \$dispatch('section-mode-all', 'preview')"),
+                                        Action::make('editAll')
+                                            ->label('Edit all')
+                                            ->icon('heroicon-o-pencil-square')
+                                            ->alpineClickHandler("\$dispatch('section-mode-all', 'edit')"),
+                                    ])
+                                    ->extraItemActions([
+                                        Action::make('togglePreview')
+                                            ->label('Show or hide the preview')
+                                            ->icon('heroicon-o-eye')
+                                            ->color('gray')
+                                            ->iconButton()
+                                            ->alpineClickHandler('toggleSectionPreview($el)'),
+                                    ])
                                     ->collapsible()
                                     ->cloneable()
                                     ->blockNumbers(false)

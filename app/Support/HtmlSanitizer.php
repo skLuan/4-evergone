@@ -11,6 +11,9 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
  * Construye su PROPIA configuración: no resolver HtmlSanitizerInterface del contenedor,
  * porque Filament lo registra con una config para su RichEditor que permite `style`.
  * La lista de elementos sigue docs/designers/brief.md: si cambias una, cambia la otra.
+ *
+ * sanitize() es para texto enriquecido. sanitizeSection() es para el HTML de una sección, que
+ * también puede llevar lo que necesitan las animaciones; llamarlo solo desde SectionCode (ADR-0015).
  */
 class HtmlSanitizer
 {
@@ -43,6 +46,27 @@ class HtmlSanitizer
     /** Hosts de los que se aceptan iframes e imágenes absolutas (además del propio sitio). */
     public const EMBED_HOSTS = ['www.youtube.com', 'www.youtube-nocookie.com', 'player.vimeo.com', 'www.google.com'];
 
+    /** Además de lo anterior, solo en secciones HTML (ADR-0015). */
+    private const SECTION_ATTRIBUTES = ['style', 'tabindex', 'hidden', 'inert'];
+
+    /** @var array<string, list<string>> */
+    private const SECTION_ELEMENTS = [
+        'button' => ['type', 'disabled'], 'canvas' => ['width', 'height'], 'address' => [], 'time' => ['datetime'],
+        'video' => ['src', 'poster', 'width', 'height', 'autoplay', 'muted', 'loop', 'playsinline', 'controls', 'preload'],
+        'source' => ['src', 'srcset', 'sizes', 'media', 'type', 'width', 'height'],
+        'svg' => [], 'g' => [], 'path' => [], 'circle' => [], 'ellipse' => [], 'line' => [], 'polyline' => [], 'polygon' => [],
+        'rect' => [], 'defs' => [], 'lineargradient' => [], 'radialgradient' => [], 'stop' => [], 'clippath' => [], 'mask' => [],
+        'text' => [], 'tspan' => [],
+    ];
+
+    /** Atributos de dibujo de los SVG, en minúsculas como los entrega el parser. */
+    private const SVG_ATTRIBUTES = [
+        'xmlns', 'viewbox', 'preserveaspectratio', 'width', 'height', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry',
+        'd', 'points', 'pathlength', 'transform', 'fill', 'fill-rule', 'fill-opacity', 'clip-rule', 'clip-path', 'mask', 'opacity',
+        'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-opacity',
+        'offset', 'stop-color', 'stop-opacity', 'gradientunits', 'gradienttransform', 'text-anchor', 'font-size', 'focusable',
+    ];
+
     private ?SymfonySanitizer $sanitizer = null;
 
     public function sanitize(?string $html): string
@@ -55,6 +79,35 @@ class HtmlSanitizer
         $html = preg_replace('/<(\/?)h1\b/i', '<$1h2', $html);
 
         return trim($this->sanitizer()->sanitize($html));
+    }
+
+    public function sanitizeSection(string $html): string
+    {
+        $config = $this->config();
+        $attributes = [...self::GLOBAL_ATTRIBUTES, ...self::SECTION_ATTRIBUTES];
+
+        // Symfony no acepta comodines: se permiten por nombre los data-* y aria-* que trae este HTML.
+        preg_match_all('~\s((?:data|aria)-[a-z0-9_.:-]+)~i', $html, $matches);
+        $attributes = array_values(array_unique([...$attributes, ...array_map(strtolower(...), $matches[1])]));
+
+        foreach (self::SECTION_ELEMENTS as $element => $own) {
+            $isSvg = $own === [] && ! in_array($element, ['address'], true);
+            $config = $config->allowElement($element, [...$attributes, ...$own, ...($isSvg ? self::SVG_ATTRIBUTES : [])]);
+        }
+
+        foreach (array_diff_key(self::ELEMENTS, self::SECTION_ELEMENTS) as $element => $own) {
+            $config = $config->allowElement($element, [...$attributes, ...$own]);
+        }
+
+        $html = preg_replace('/<(\/?)h1\b/i', '<$1h2', $html);
+
+        return trim((new SymfonySanitizer($config))->sanitize($html));
+    }
+
+    /** Si una imagen, video o iframe absoluto se conserva. */
+    public function allowsMedia(string $url): bool
+    {
+        return in_array(parse_url($url, PHP_URL_HOST), [...self::EMBED_HOSTS, ...$this->ownHosts()], true);
     }
 
     private function sanitizer(): SymfonySanitizer
@@ -84,7 +137,7 @@ class HtmlSanitizer
     }
 
     /** @return list<string> */
-    private function ownHosts(): array
+    public function ownHosts(): array
     {
         $host = parse_url((string) config('app.url'), PHP_URL_HOST);
 

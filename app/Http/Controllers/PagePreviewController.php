@@ -37,8 +37,11 @@ class PagePreviewController extends Controller
         $copy->noindex = true;
 
         return response()
-            ->view('pages.show', ['page' => $copy])
+            ->view('pages.show', ['page' => $copy, 'isPreview' => true])
             ->withHeaders([
+                // El borrador puede traer JS sin revisar y esta URL comparte dominio con el panel:
+                // sin allow-same-origin no ve la sesión de quien la abre (ADR-0015). No quitar.
+                'Content-Security-Policy' => 'sandbox allow-scripts allow-popups',
                 'X-Robots-Tag' => 'noindex, nofollow',
                 'Cache-Control' => 'no-store, private',
                 'Referrer-Policy' => 'same-origin',

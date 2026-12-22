@@ -4,8 +4,6 @@ namespace App\Models;
 
 use App\Enums\PageStatus;
 use App\Enums\PageVersionEvent;
-use App\Filament\Blocks\HtmlBlock;
-use App\Support\HtmlSanitizer;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -269,22 +267,23 @@ class Page extends Model
 
     /**
      * Evita ver cambios donde no los hay: MySQL reordena las claves JSON, el formulario agrega
-     * campos vacíos y el saneador reescribe entidades del HTML (`+` → `&#43;`) al guardar.
+     * campos vacíos o apagados y el editor de código normaliza los saltos de línea.
      *
      * @param  array<string, mixed>  $content
      * @return array<string, mixed>
      */
     private static function normalize(array $content): array
     {
-        foreach ($content['blocks'] ?? [] as $index => $block) {
-            if (($block['type'] ?? null) === HtmlBlock::TYPE) {
-                $content['blocks'][$index]['data']['html'] = app(HtmlSanitizer::class)->sanitize($block['data']['html'] ?? null);
-            }
-        }
+        $values = array_map(
+            fn (mixed $value): mixed => is_string($value) ? str_replace("\r\n", "\n", $value) : $value,
+            Arr::dot($content),
+        );
 
         return Arr::sortRecursive(array_filter(
-            Arr::dot($content),
-            fn (mixed $value): bool => ! in_array($value, [null, '', []], true),
+            $values,
+            fn (mixed $value, string $key): bool => ! in_array($value, [null, '', []], true)
+                && ! ($value === false && str_ends_with($key, '.js_off')),
+            ARRAY_FILTER_USE_BOTH,
         ));
     }
 }

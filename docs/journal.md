@@ -236,3 +236,68 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 
 ### Prompt de continuación
 > Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Haz `git fetch` y `gh pr list`; lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-04 ya está en `develop`: las ramas salen de ahí y vuelven ahí (ADR-0013). Sigue con **WP-05** (`docs/plans/wp-05-seo.md`, ADR-0006). Ojo: el contenido de una página publicada se edita con `Page::saveContent()` y se publica con `publish()` (ADR-0014); si cambia el slug al publicar, WP-05 debería crear la redirección 301 desde `Page::publish()`.
+
+---
+
+## 2026-12-22 · Propuesta: editor de código por sección, secciones guardadas y sistema de diseño (Claude Code, desktop)
+
+### Qué se hizo
+- Solo documentos, sin código. Seis ADR en estado **Propuesto**: 0015 (CSS y JS por sección, live preview), 0016 (sistema de diseño en el panel), 0017 (secciones guardadas con versiones), 0018 (header y footer editables), 0019 (preview por sección en el editor) y 0020 (datos del negocio en el panel, usados como etiquetas).
+- **Ajustes de Lamb el mismo día:** un solo editor con botones que enfocan (no pestañas; `Ctrl+A` selecciona todo); vistas Mobile/Tablet/Desktop; secciones guardadas con versiones y actualización por página; más capas de seguridad; patrones interactivos en el sistema de diseño más adelante. **WP-13 va primero** y luego staging, para que los diseñadores rehagan las páginas.
+- Plan en `docs/plans/wp-13-17-editor-secciones-y-sistema-de-diseno.md` y filas 13 a 17 en el roadmap, sin fecha.
+
+### Hallazgos
+- Permitir JS cambia ADR-0003, 0010 y 0011. El riesgo principal es que `/preview/pages/{page}` corre en el mismo dominio que `/admin`: hay que aislarla **antes** de aceptar JS.
+- `symfony/html-sanitizer` no acepta el comodín `data-*` (probado en el contenedor): se permiten por nombre.
+- `blockPreviews()` de Filament imprime el HTML dentro del panel: no sirve si hay JS de borradores (ADR-0019).
+- Hay páginas sembradas con teléfono, email y licencia escritos a mano (`PageSeeder`): cambiar el dato central no las cambia (ADR-0020).
+- El CSS compilado usa `var(--color-…)`, así que los tokens se pueden cambiar sin compilar.
+
+### No verificado
+- Fuentes dentro del iframe aislado (CORS en `/build`): es la primera tarea de WP-13.
+- No se corrieron tests ni Pint: no hubo cambios de código.
+
+### Pendientes
+- Lamb acepta o cambia ADR-0015 a 0020. Faltan fechas para WP-13 a WP-17.
+- Desde que los diseñadores entren a staging, su base es contenido real: no se vuelve a sembrar y necesita backup.
+
+### Prompt de continuación
+> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. Si Lamb ya aceptó ADR-0015 y 0019, márcalos Aceptados, anota en ADR-0003, 0010 y 0011 qué reemplaza y empieza **WP-13** (`docs/plans/wp-13-17-editor-secciones-y-sistema-de-diseno.md`) por la prueba del iframe y la cabecera de la preview. Si no, sigue con **WP-05**: el contenido publicado se edita con `Page::saveContent()` y `publish()` (ADR-0014), y si cambia el slug al publicar conviene crear la redirección 301 desde `Page::publish()`.
+
+---
+
+## 2026-12-22 · WP-13 Editor de secciones con CSS, JS y preview (Claude Code, desktop, rama `claude/wp-13-editor-secciones`)
+
+### Qué se hizo
+- Lamb aceptó ADR-0015 a 0020.
+- **Editor único** en el bloque HTML: se pega `<style>` + HTML + `<script>` de una vez. Los botones CSS · HTML · JS llevan a esa parte y atenúan el resto; `Ctrl+A` selecciona todo.
+- **Preview por sección** en todos los bloques: Edit / Split / Preview, Mobile / Tablet / Desktop, Replay, *Preview all*. Muestra los errores de JS y avisa qué código se quitó.
+- **CSS aislado** por sección (`selector` como en Elementor) y **JS** en su propia función con `section`. GSAP y ScrollTrigger se sirven desde nuestro dominio, solo donde se usan.
+- **Seguridad:** el JS de un borrador solo corre aislado (iframe y `/preview/pages/{page}` con CSP `sandbox`); al publicar, el admin lee el JS nuevo o cambiado y marca que lo revisó; apagado general (`SECTION_JS_ENABLED`) y por sección.
+- Brief de diseñadores v2, `AGENTS.md`, `architecture.md` y `deploy.md` al día.
+
+### Decisiones
+- El CSS se aísla anteponiendo la sección a cada selector, no con anidado nativo como proponía ADR-0015 (anotado en el ADR).
+- El código se guarda como se pegó y se limpia al mostrarlo.
+
+### Problemas encontrados y corregidos
+- `rich_text` y `feature_grid` fallaban con datos vacíos; ahora se dibujan mientras se llenan.
+- Un documento aislado no carga fuentes ni módulos sin CORS: `/preview/fonts.css` las lleva incrustadas.
+
+### Verificado
+- 134 tests en verde y Pint OK.
+- En Chrome, con una base SQLite aparte: animación en vivo sin guardar, móvil, `100vh` sin crecer, dos copias de la misma sección, publicar con revisión. El JS del borrador no lee cookies, `localStorage` ni el panel, y su `fetch('/admin/users')` queda bloqueado.
+- **Riesgo confirmado:** ya publicada, esa misma sección **sí** leyó `/admin/users` con la sesión del admin. Por eso la revisión al publicar no se quita, y el panel en su propio subdominio (WP-08) es obligatorio antes del go-live.
+- **No verificado:** Firefox y Safari; el hosting de Hostinger.
+
+### Notas de entorno
+- `docker compose run --name X app …` hace que `docker compose exec app` pueda entrar en X. Con una copia de prueba encendida, usar `docker exec fourevergone-app-1 …`; si no, los tests corren contra la base de la copia.
+- El contenedor `vite` en marcha monta otro worktree (`wp-01-docker-windows-e809bc`). Para npm: `MSYS_NO_PATHCONV=1 docker compose run --rm --no-deps vite npm …` desde esta carpeta.
+- El navegador integrado de Claude no carga el CSS dentro de un iframe aislado; Chrome sí. Probar el preview en Chrome.
+
+### Pendientes
+- Pasar esta rama a `develop`. **WP-05 está hecho en otra rama sin unir** (`claude/wp-05-seo-cd89e3`, commit `20730ae`) y toca varios de los mismos archivos (`Page.php`, layout, rutas, roadmap, journal): habrá conflictos.
+- Con la caché de páginas de WP-05, apagar el JS también exige `cache:clear` (en `docs/deploy.md`).
+
+### Prompt de continuación
+> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Haz `git fetch`; lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. Confirma que WP-13 ya está en `develop` y si WP-05 (`claude/wp-05-seo-cd89e3`) se unió. Sigue con **WP-17** (`docs/plans/wp-13-17-editor-secciones-y-sistema-de-diseno.md`, ADR-0020): datos del negocio y etiquetas, antes de que entren los diseñadores. Las etiquetas tienen que funcionar también dentro del código de una sección (`App\Support\SectionCode`) y en su preview.
