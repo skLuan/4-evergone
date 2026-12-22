@@ -8,16 +8,16 @@
     <script>document.documentElement.classList.replace('no-js', 'js')</script>
     <meta name="theme-color" content="#1a4a2e">
     <title>{{ $title ?? $page?->documentTitle() ?? config('site.name') }}</title>
-    @if ($page?->meta_description)
-        <meta name="description" content="{{ $page->meta_description }}">
-    @endif
     @if ($page?->noindex || ! app()->isProduction())
         <meta name="robots" content="noindex, nofollow">
     @endif
     @if ($page)
-        <link rel="canonical" href="{{ $page->canonical_url ?: url($page->path()) }}">
+        @include('partials.seo')
     @endif
-    {{-- TODO(WP-05): Open Graph, JSON-LD LocalBusiness/PestControl, GA4/GTM --}}
+    {{-- La vista previa usa una copia sin guardar: no cuenta como visita. --}}
+    @if (app()->isProduction() && $page?->exists)
+        @include('partials.analytics')
+    @endif
 
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])

@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Enums\PageStatus;
 use App\Enums\PageVersionEvent;
+use App\Filament\Blocks\HeroBlock;
 use App\Filament\Blocks\HtmlBlock;
 use App\Support\HtmlSanitizer;
+use App\Support\PageCache;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Página del sitio público. El cuerpo es una lista ordenada de bloques
@@ -105,6 +108,9 @@ class Page extends Model
 
             $page->recordVersion($event, $content);
         });
+
+        static::saved(PageCache::flush(...));
+        static::deleted(PageCache::flush(...));
     }
 
     /** @return HasMany<PageVersion, $this> */
@@ -137,7 +143,31 @@ class Page extends Model
     /** Ruta pública: la home vive en "/". */
     public function path(): string
     {
-        return $this->isHome() ? '/' : '/'.$this->slug;
+        return self::pathFor($this->slug);
+    }
+
+    private static function pathFor(string $slug): string
+    {
+        return $slug === self::HOME_SLUG ? '/' : '/'.$slug;
+    }
+
+    /**
+     * URL absoluta con el dominio de APP_URL, no el del request: canónicas, sitemap y JSON-LD
+     * deben ser iguales aunque alguien entre por otro host.
+     */
+    public static function siteUrl(string $path): string
+    {
+        return rtrim((string) config('app.url'), '/').'/'.ltrim($path, '/');
+    }
+
+    public function url(): string
+    {
+        return self::siteUrl($this->path());
+    }
+
+    public function canonicalUrl(): string
+    {
+        return $this->canonical_url ?: $this->url();
     }
 
     /** Título del documento: nunca repite la marca (ADR-0006). */
@@ -148,6 +178,32 @@ class Page extends Model
         }
 
         return $this->title.' | '.config('site.name');
+    }
+
+    /** Si nadie escribió la descripción, usa el subtítulo del hero. */
+    public function metaDescription(): ?string
+    {
+        return $this->meta_description
+            ?: Str::limit(Str::squish((string) ($this->hero()['subheading'] ?? '')), 160, preserveWords: true)
+            ?: null;
+    }
+
+    /** Imagen para redes: la elegida en SEO o, si no hay, la del hero. */
+    public function socialImageUrl(): ?string
+    {
+        $image = $this->og_image ?: Media::query()->find($this->hero()['media_id'] ?? null)?->url();
+
+        return match (true) {
+            blank($image) => null,
+            (bool) preg_match('~^https?://~i', $image) => $image,
+            default => self::siteUrl($image),
+        };
+    }
+
+    /** @return array<string, mixed> */
+    private function hero(): array
+    {
+        return collect($this->blocks ?? [])->firstWhere('type', HeroBlock::TYPE)['data'] ?? [];
     }
 
     /**
@@ -191,6 +247,8 @@ class Page extends Model
     /** Pone en línea el contenido más reciente. La autorización la hace PagePolicy::publish(). */
     public function publish(): void
     {
+        $previousSlug = $this->lastPublicSlug();
+
         $this->fill($this->workingContent());
         $this->forceFill([
             'draft' => null,
@@ -198,7 +256,36 @@ class Page extends Model
             'published_at' => $this->published_at ?? now(),
         ]);
 
-        $this->persist(PageVersionEvent::Published);
+        DB::transaction(function () use ($previousSlug): void {
+            $this->persist(PageVersionEvent::Published);
+            $this->syncRedirects($previousSlug);
+        });
+    }
+
+    /** Slug con el que el público conoció la página por última vez, aunque ahora esté sin publicar. */
+    private function lastPublicSlug(): ?string
+    {
+        return $this->isPublished()
+            ? $this->getOriginal('slug')
+            : $this->versions()->where('event', PageVersionEvent::Published->value)->latest('id')->first()?->content()['slug'] ?? null;
+    }
+
+    /** Si cambió el slug, la URL anterior redirige a la nueva (ADR-0006). */
+    private function syncRedirects(?string $previousSlug): void
+    {
+        // Una redirección gana a la página: si apuntaba desde esta ruta, la dejaría inaccesible.
+        Redirect::query()->where('from_path', $this->path())->delete();
+
+        if ($previousSlug === null || $previousSlug === $this->slug || $previousSlug === self::HOME_SLUG) {
+            return;
+        }
+
+        // Otra página pudo ocupar la URL anterior mientras esta estaba sin publicar.
+        if (self::query()->published()->where('slug', $previousSlug)->exists()) {
+            return;
+        }
+
+        Redirect::pageMoved(self::pathFor($previousSlug), $this->path());
     }
 
     /** Saca la página del aire y conserva los cambios pendientes. */

@@ -154,6 +154,7 @@ jobs:
           [ -e public/storage ] || ln -s ../storage/app/public public/storage
           artisan() { "$PHP_BIN" artisan "$@" --no-interaction < /dev/null; }
           artisan migrate --force
+          artisan cache:clear # el HTML en caché apunta a los assets de la versión anterior
           artisan optimize
           artisan filament:optimize
           artisan queue:restart

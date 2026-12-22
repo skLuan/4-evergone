@@ -43,6 +43,10 @@ Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, un
 | `app/Models/Media.php`, `app/Filament/Resources/Media/` | Biblioteca de medios; variantes WebP en `app/Jobs/GenerateMediaVariants.php`; `<x-media :id>` (ADR-0012) |
 | `app/Filament/Resources/Pages/` | Recurso de Filament (formulario en `Schemas/PageForm.php`, tabla en `Tables/PagesTable.php`) |
 | `app/Http/Controllers/PageController.php` | Renderiza páginas publicadas |
+| `app/Models/Redirect.php`, `app/Http/Middleware/HandleRedirects.php` | Redirecciones 301/302 administrables en `/admin/redirects` (solo admin) |
+| `app/Support/StructuredData.php`, `resources/views/partials/seo.blade.php` | JSON-LD y etiquetas del `<head>` por página (ADR-0006) |
+| `app/Http/Controllers/SeoController.php` | `/sitemap.xml` y `/robots.txt` (no crear `public/robots.txt`: taparía la ruta) |
+| `app/Support/PageCache.php` | Caché del HTML público. Las vistas públicas no pueden llevar `@csrf` ni datos de sesión |
 | `routes/web.php` | Ruta catch-all `/{slug}` **al final**; rutas nuevas van antes |
 | `resources/views/components/layouts/site.blade.php` | Layout público (`<x-layouts.site>`) |
 | `resources/views/partials/` | Header y footer del tema (no editables desde el admin) |

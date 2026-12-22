@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\Media;
+use App\Support\PageCache;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Intervention\Image\Drivers\Gd\Driver;
@@ -53,5 +54,8 @@ class GenerateMediaVariants implements ShouldQueue
         }
 
         $media->forceFill(['variants' => $variants])->saveQuietly();
+
+        // saveQuietly() no dispara eventos.
+        PageCache::flush();
     }
 }

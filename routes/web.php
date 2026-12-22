@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PagePreviewController;
+use App\Http\Controllers\SeoController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -10,8 +11,11 @@ use Illuminate\Support\Facades\Route;
 | decláralas ANTES de estas dos.
 */
 
-// Squarespace servía la home en /home (ADR-0006). WP-05 mueve esto a la tabla redirects.
+// La tabla redirects ya cubre /home; esto evita que la home se sirva en dos URLs si alguien borra esa fila.
 Route::permanentRedirect('/home', '/');
+
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 
 // Vista previa de borradores (WP-04). La URL firmada caduca y se puede compartir sin cuenta;
 // /open exige sesión del panel y crea una nueva en cada clic. Firma relativa: no depende del host.

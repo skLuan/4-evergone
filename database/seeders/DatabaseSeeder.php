@@ -25,6 +25,6 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
-        $this->call(PageSeeder::class);
+        $this->call([PageSeeder::class, RedirectSeeder::class]);
     }
 }

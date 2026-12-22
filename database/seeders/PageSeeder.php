@@ -40,8 +40,8 @@ class PageSeeder extends Seeder
             $this->about(),
             $this->contact(),
             $this->joinTeam(),
-            $this->legal('privacy-policy', 'Privacy Policy'),
-            $this->legal('terms-conditions', 'Terms & Conditions'),
+            $this->legal('privacy-policy', 'Privacy Policy', 'How 4-Evergone collects, uses and protects the personal information you share with us through this website, by phone or by text message.'),
+            $this->legal('terms-conditions', 'Terms & Conditions', 'Terms that apply to the use of the 4-Evergone website, our text message program and our pest control and lawn care services.'),
         ];
     }
 
@@ -471,11 +471,12 @@ HTML),
         ];
     }
 
-    private function legal(string $slug, string $title): array
+    private function legal(string $slug, string $title, string $description): array
     {
         return [
             'slug' => $slug,
             'title' => $title,
+            'meta_description' => $description,
             'noindex' => true,
             'blocks' => [
                 [

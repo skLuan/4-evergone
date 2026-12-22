@@ -32,8 +32,8 @@ return [
 
     // TODO(cliente): confirmar el horario del sábado (producción muestra versiones distintas).
     'hours' => [
-        ['days' => 'Monday – Friday', 'open' => '08:00', 'close' => '18:00', 'label' => '8am – 6pm'],
-        ['days' => 'Saturday', 'open' => '08:00', 'close' => '14:00', 'label' => '8am – 2pm'],
+        ['days' => 'Monday – Friday', 'schema_days' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], 'open' => '08:00', 'close' => '18:00', 'label' => '8am – 6pm'],
+        ['days' => 'Saturday', 'schema_days' => ['Saturday'], 'open' => '08:00', 'close' => '14:00', 'label' => '8am – 2pm'],
     ],
 
     'license' => 'JB358897',
@@ -74,6 +74,15 @@ return [
             ['label' => 'Terms & Conditions', 'url' => '/terms-conditions'],
         ],
     ],
+
+    // Solo se cargan en producción. Si hay GTM, GA4 se configura dentro de GTM.
+    'analytics' => [
+        'ga4' => env('GA4_MEASUREMENT_ID'),
+        'gtm' => env('GTM_CONTAINER_ID'),
+    ],
+
+    // Caché del HTML público (App\Support\PageCache). Apagada en local para ver los cambios de Blade.
+    'page_cache' => env('PAGE_CACHE', env('APP_ENV', 'production') !== 'local'),
 
     // Usuario admin inicial que crea DatabaseSeeder (cámbialo en cada entorno).
     'bootstrap_admin' => [

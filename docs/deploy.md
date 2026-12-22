@@ -203,14 +203,15 @@ La pública (`.pub`) va en Hostinger; la privada, en `SSH_KEY`.
    | `LOG_STACK`, `LOG_LEVEL` | `daily`, `info` | `daily`, `warning` |
    | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | propios | propios, **nunca** `change-me` |
    | `DB_*`, `MAIL_*` | los del plan | los del plan |
+   | `GTM_CONTAINER_ID` o `GA4_MEASUREMENT_ID` | vacío | uno de los dos |
    | `FIELDROUTES_ENABLED` | `false` | según WP-07 |
 
    Para generar una clave: `docker compose exec app php artisan key:generate --show`.
 7. Encender el interruptor en GitHub y hacer el primer deploy.
-8. Sembrar el usuario admin y las páginas iniciales, **solo la primera vez**, por SSH: `php artisan db:seed --force`.
+8. Sembrar el usuario admin y las páginas iniciales y las redirecciones de Squarespace, **solo la primera vez**, por SSH: `php artisan db:seed --force`.
 9. Cron cada minuto (✱): `cd DEPLOY_PATH && php artisan schedule:run >> /dev/null 2>&1`. La cola aún no está programada en `routes/console.php`: es parte de WP-08.
 
-Si cambias el `.env` después, corre `php artisan optimize` en el servidor: la configuración está en caché.
+Si cambias el `.env` después, corre `php artisan optimize` y `php artisan cache:clear` en el servidor: la configuración y el HTML de las páginas están en caché.
 
 ### Qué toca y qué no toca un deploy
 

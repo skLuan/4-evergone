@@ -11,7 +11,7 @@ El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesi
 | 02 | Tema: tokens de marca, layout, header/footer, librería `fe-*` | 01 | 23 dic | ✅ En `staging`; falta Lighthouse y logo |
 | 03 | Librería de bloques + saneamiento del bloque HTML | 02 | 30 dic | ✅ En `staging`; bloque `form` pasa a WP-06 |
 | 04 | Admin: roles, borradores/publicación, versiones, preview | 03 | 6 ene | ✅ En `develop`; falta pasar a `staging` |
-| 05 | SEO: campos, títulos, JSON-LD, sitemap, robots, redirecciones | 04 | 9 ene | ⬜ |
+| 05 | SEO: campos, títulos, JSON-LD, sitemap, robots, redirecciones | 04 | 9 ene | ✅ Hecho en `claude/wp-05-seo-cd89e3`; falta pasar a `develop` y el Rich Results Test |
 | 06 | Formularios y leads (assessment + careers), email, anti-spam | 02 | 9 ene | ⬜ |
 | 07 | Integración FieldRoutes (cola, reintentos, logs) | 06 + credenciales del cliente | 16 ene | ⬜ bloqueado |
 | 08 | Deploy: Hostinger staging, GitHub Actions, cron/cola, SMTP + DNS de email | 01 | 23 dic (staging) / 16 ene (prod) | 🟡 Guía y workflows escritos; falta hosting, secrets, cola y email |

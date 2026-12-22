@@ -68,9 +68,15 @@ class PageForm
                                     ->helperText('Leave empty to use "{Title} | 4-Evergone". Never repeat the brand. Google shows about the first 60 characters.'),
                                 Textarea::make('meta_description')
                                     ->rows(3)
-                                    ->maxLength(320),
-                                TextInput::make('canonical_url')->url(),
-                                TextInput::make('og_image')->label('Open Graph image URL'),
+                                    ->maxLength(320)
+                                    ->helperText('Shown in Google results; about 160 characters fit. Leave empty to use the hero subheading.'),
+                                TextInput::make('canonical_url')->url()->helperText('Only if this page repeats another one: the address Google should index instead.'),
+                                TextInput::make('og_image')
+                                    ->label('Social sharing image URL')
+                                    ->maxLength(255)
+                                    ->regex('~^(/(?!/)|https?://)\S*$~i')
+                                    ->validationMessages(['regex' => 'Use a Media library path like /storage/media/photo.jpg or a full https:// address.'])
+                                    ->helperText('Leave empty to use the hero image. Best size: 1200×630.'),
                                 Select::make('schema_type')
                                     ->options([
                                         'WebPage' => 'WebPage',

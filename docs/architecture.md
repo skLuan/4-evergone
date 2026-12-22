@@ -48,7 +48,7 @@ Documento de diseño del sistema. Las decisiones con sus alternativas están en 
 1. Request `GET /lawn-service` → middleware de redirecciones (si hay match, 301).
 2. `PageController@show` busca `Page` publicada por slug (`/` = slug `home`). 404 si no existe.
 3. Renderiza `layouts/site.blade.php` (head SEO + header + footer del tema) y recorre `blocks`, incluyendo `blocks/<type>.blade.php`.
-4. (WP-05) Respuesta cacheable: caché por slug invalidada al guardar la página.
+4. El HTML queda en caché por slug (`PageCache`) hasta que cambia una página o una imagen. Es igual para todos los visitantes: nada de CSRF ni datos de sesión en las páginas.
 
 ### Flujo de un lead
 ```

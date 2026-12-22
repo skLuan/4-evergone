@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Jobs\GenerateMediaVariants;
+use App\Support\PageCache;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -81,6 +82,10 @@ class Media extends Model
             $media->storage()->delete($media->path);
             $media->storage()->deleteDirectory('media/variants/'.$media->id);
         });
+
+        // Las páginas en caché llevan el alt, la URL y las variantes de la imagen.
+        static::saved(PageCache::flush(...));
+        static::deleted(PageCache::flush(...));
     }
 
     /** @return BelongsTo<User, $this> */

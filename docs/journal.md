@@ -236,3 +236,42 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 
 ### Prompt de continuación
 > Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Haz `git fetch` y `gh pr list`; lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-04 ya está en `develop`: las ramas salen de ahí y vuelven ahí (ADR-0013). Sigue con **WP-05** (`docs/plans/wp-05-seo.md`, ADR-0006). Ojo: el contenido de una página publicada se edita con `Page::saveContent()` y se publica con `publish()` (ADR-0014); si cambia el slug al publicar, WP-05 debería crear la redirección 301 desde `Page::publish()`.
+
+---
+
+## 2026-12-22 · WP-05 SEO técnico (Claude Code, desktop, rama `claude/wp-05-seo-cd89e3`)
+
+### Qué se hizo
+- El worktree salió de una base vieja (WP-01); se adelantó a `develop` antes de empezar.
+- **Head:** descripción, canónica, Open Graph y tarjeta de X. Si faltan, la descripción sale del subtítulo del hero y la imagen social, de su foto. Las URLs usan `APP_URL`, no el host del visitante.
+- **JSON-LD:** negocio, sitio, página, `Service`, migas y `FAQPage` desde el bloque `faq`.
+- **`/sitemap.xml`** (publicadas, sin `noindex`, con fecha de la última publicación) y **`/robots.txt`** por entorno. Se borró `public/robots.txt`.
+- **Redirecciones:** tabla, middleware, seeder y `/admin/redirects` (solo admin), con validación de ciclos, duplicados, rutas del sistema y páginas en línea. Conservan los `utm_*`.
+- **Cambio de slug:** al publicar se crea la 301 desde la URL anterior.
+- **Caché del HTML** y **GA4/GTM** solo en producción.
+- `deploy.yml` limpia la caché en cada deploy: el HTML guardado apunta a los assets anteriores.
+
+### Decisiones
+- `PestControl` (ADR-0006) no es un tipo de schema.org: se usa `HomeAndConstructionBusiness`. Anotado en el ADR.
+- Publicar una página borra la redirección que saliera de su misma URL: si no, la página quedaría inaccesible.
+
+### Verificado
+- **118 tests** en verde y Pint OK; los 27 nuevos también contra un MySQL 8.4 desechable.
+- En navegador, con base SQLite aparte y `APP_ENV=staging`: el admin crea una redirección pegando la URL completa, el panel rechaza la de una página en línea y `/old-page?utm_source=test` llega a `/contact` con el parámetro.
+
+### No verificado
+- Rich Results Test de Google.
+- `deploy.yml` con el paso nuevo: no se ha ejecutado (no hay hosting).
+- GA4/GTM con IDs reales.
+
+### Notas de entorno
+- Al traer esta rama: `docker compose exec app php artisan migrate` y `docker compose exec app php artisan db:seed --class=RedirectSeeder`.
+- En una base ya sembrada, las páginas legales no reciben la meta description nueva (los seeders no pisan contenido). Son `noindex`.
+- La suite completa tarda unos 40 s con un contenedor y un `TEST_TOKEN` por archivo de tests.
+
+### Pendientes
+- Pasar esta rama a `develop`. En la copia principal hay cambios de docs sin commit (ADR-0015 a 0017, WP-13 a 15) que tocan `journal.md` y `roadmap.md`: conviene confirmarlos antes del merge.
+- Confirmar el horario del sábado (cliente): ahora también sale en el JSON-LD.
+
+### Prompt de continuación
+> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Haz `git fetch`; lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-05 está en `claude/wp-05-seo-cd89e3`; comprueba que ya esté en `develop` y crea tu rama desde ahí. Si Lamb aceptó ADR-0015, sigue **WP-13** (va primero según Lamb); si no, **WP-06** (`docs/plans/wp-06-formularios-leads.md`, ADR-0004). Ojo en WP-06: el HTML público está en caché (`PageCache`), así que el formulario no puede llevar `@csrf` ni errores de sesión en la página.
