@@ -35,6 +35,12 @@ Una entrada por sesión, la más reciente al final. Formato: fecha · WP · qué
 - La tarea de Notion todavía dice "Migration to WordPress": actualizarla al nuevo stack.
 - Menú móvil del header no existe todavía (WP-02).
 
+### CI solo al pasar a producción (ADR-0009, decidido por Lamb)
+- Los minutos de Actions cuestan dinero. El workflow `CI` ahora corre solo en PRs hacia `main` (release `staging` → `main`) y a mano (`workflow_dispatch`); se quitaron los disparadores de push a `main`/`staging` y de PRs a otras ramas. `concurrency` cancela runs viejos del mismo PR.
+- Dependabot: PRs contra `staging` y mensuales (antes semanales y contra `main`).
+- Referencia: un run completo dura ~45 s (se factura 1 min).
+- El flujo de ramas quedó en `AGENTS.md`.
+
 ### Prompt de continuación
 > Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. Sigue con **WP-01** (`docs/plans/wp-01-entorno-y-ci.md`): levanta el entorno con Docker en Windows, corrige lo que falle en `compose.yaml`/`Dockerfile`, sube el repo a GitHub y deja el CI en verde. Al terminar, actualiza el journal y el roadmap.
 
@@ -82,28 +88,21 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 ### Problemas de la sesión
 - El agente esperó ~50 min con sondeos en primer plano (bucles `sleep` + `docker logs`) mientras Composer descargaba. Lección: lanzar la espera con `run_in_background` y dejar que avise, en vez de sondear.
 
-### CI solo al pasar a producción (ADR-0012, decidido por Lamb)
-- Los minutos de Actions cuestan dinero. El workflow `CI` ahora corre solo en PRs hacia `main` (release `staging` → `main`) y a mano (`workflow_dispatch`); se quitaron los disparadores de push a `main`/`staging` y de PRs a otras ramas. `concurrency` cancela runs viejos del mismo PR.
-- Dependabot: PRs contra `staging` y mensuales (antes semanales y contra `main`).
-- Referencia: un run completo dura ~45 s (se factura 1 min).
-- El flujo de ramas quedó en `AGENTS.md`.
-- Se escribió como ADR-0009 (así figura en el commit `7a5bcf9`); se renumeró a 0012 al mergear WP-02/03, que ya usaba 0009–0011.
-
 ### Prompt de continuación
-> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-01 está cerrado (Docker en Windows + repo `skLuan/4-evergone` + CI verde). PR #1 mergeado; `staging` = `main`. A partir de ahora las ramas salen de `staging` y sus PRs van a `staging` (ADR-0012: CI solo en el PR `staging` → `main`). Corre tests y Pint en Docker antes de cada push. Pendientes sueltos: que el usuario acepte o no ADR-0008 (vendor en volumen), proteger `main` si el plan de GitHub lo permite, revisar el PR de Dependabot de GitHub Actions. Después sigue con **WP-02** (tema: tokens, layout, header/footer, menú móvil, librería `fe-*`). Recuerda: en Docker, `vendor/` no está en Windows (`docker compose exec app grep … vendor/…`); en esta máquina MySQL está en 3317 (`FORWARD_DB_PORT`).
+> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-01 está cerrado (Docker en Windows + repo `skLuan/4-evergone` + CI verde). PR #1 mergeado; `staging` = `main`. A partir de ahora las ramas salen de `staging` y sus PRs van a `staging` (ADR-0009: CI solo en el PR `staging` → `main`). Corre tests y Pint en Docker antes de cada push. Pendientes sueltos: que el usuario acepte o no ADR-0008 (vendor en volumen), proteger `main` si el plan de GitHub lo permite, revisar el PR de Dependabot de GitHub Actions. Después sigue con **WP-02** (tema: tokens, layout, header/footer, menú móvil, librería `fe-*`). Recuerda: en Docker, `vendor/` no está en Windows (`docker compose exec app grep … vendor/…`); en esta máquina MySQL está en 3317 (`FORWARD_DB_PORT`).
 
 ---
 
-## 2026-12-17 · ADRs 0009–0011 + WP-02 Tema (Claude Code, desktop, worktree `plan-adr`)
+## 2026-12-17 · ADRs 0010–0012 + WP-02 Tema (Claude Code, desktop, worktree `plan-adr`)
 
 ### Contexto
 - WP-01 sigue en el PR https://github.com/skLuan/4-evergone/pull/1. El CI **todavía no corre**: el último run (16:20) volvió a fallar con "recent account payments have failed or your spending limit needs to be increased". Lo resuelve el dueño de la cuenta en *Settings → Billing & plans*.
 - Esta rama (`claude/plan-adr-f644b0`) parte de la de WP-01 (`claude/wp-01-docker-windows-e809bc`), porque WP-02 depende de ella. **Mergear el PR #1 antes que el de esta rama.**
 
 ### ADRs nuevos (los tres en estado Propuesto)
-- **ADR-0009**: front-end público con Blade + Tailwind y JS nativo mínimo, sin Alpine ni Livewire; fuentes vía `laravel-vite-plugin/fonts` (se descarta `public/fonts`); `/_styleguide` fuera de producción.
-- **ADR-0010**: saneamiento del bloque HTML con `symfony/html-sanitizer`, lista permitida, al guardar y al renderizar. Hallazgo: Filament 5 ya instala el paquete y registra `HtmlSanitizerInterface` en el contenedor con una config que **permite `style`** en todo elemento. Nuestro saneador tiene que construir su propia config.
-- **ADR-0011**: biblioteca de medios propia (`Media` + `MediaResource`, variantes WebP en cola con `intervention/image`, `media_id` en bloques, sin SVG). WP-03 y `architecture.md` se actualizaron para incluirla.
+- **ADR-0010**: front-end público con Blade + Tailwind y JS nativo mínimo, sin Alpine ni Livewire; fuentes vía `laravel-vite-plugin/fonts` (se descarta `public/fonts`); `/_styleguide` fuera de producción.
+- **ADR-0011**: saneamiento del bloque HTML con `symfony/html-sanitizer`, lista permitida, al guardar y al renderizar. Hallazgo: Filament 5 ya instala el paquete y registra `HtmlSanitizerInterface` en el contenedor con una config que **permite `style`** en todo elemento. Nuestro saneador tiene que construir su propia config.
+- **ADR-0012**: biblioteca de medios propia (`Media` + `MediaResource`, variantes WebP en cola con `intervention/image`, `media_id` en bloques, sin SVG). WP-03 y `architecture.md` se actualizaron para incluirla.
 
 ### WP-02: qué se hizo
 - **Tokens** (`resources/css/app.css`): escala `brand-50…950` con `#1a4a2e` en 800, `ink`/`ink-muted`/`line`, acento `flag` `#f2c230` (solo foco sobre fondo oscuro y marcadores de pasos), radios `card`/`control`, foco visible global y `prefers-reduced-motion`.
@@ -123,21 +122,21 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 - `compose.yaml` fija `name: fourevergone`, así que `docker compose up` desde otro worktree **reemplaza** los contenedores del otro. Para no pisarlos: `docker compose run --rm --no-deps app …` (tests, Pint) y `docker compose run --rm --no-deps vite npm run build`, que reusan los volúmenes `vendor` y `node_modules`. Para ver el sitio: `docker compose run -d --rm --no-deps --name fourevergone-wp02-preview -p 8010:8000 app php artisan serve --host=0.0.0.0 --port=8000`.
 
 ### Pendientes
-- Aceptar o cambiar ADR-0008, 0009, 0010 y 0011 (Lamb).
+- Aceptar o cambiar ADR-0008, 0010, 0011 y 0012 (Lamb).
 - Logo en SVG y favicon (cliente). Copy de la franja del footer ("Request a property assessment…") es nuestra: confirmarla con el cliente o reemplazarla en WP-09.
 - Lighthouse móvil ≥ 90 (WP-02, al tener staging).
 - CI de GitHub (facturación) y merge del PR #1.
 
 ### Prompt de continuación
-> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-01 (PR #1) y WP-02 (rama `claude/plan-adr-f644b0`) están hechos pero sin mergear; si el CI ya corre, mergea primero el PR #1 y luego el de WP-02, con OK del usuario. Pregunta si se aceptan ADR-0008 a ADR-0011. Luego sigue con **WP-03** (`docs/plans/wp-03-bloques.md`) según ADR-0010 y ADR-0011: saneador propio (no resolver `HtmlSanitizerInterface` de Filament, que permite `style`), biblioteca de medios y bloques usando las clases de `/_styleguide`. Para correr Docker desde un worktree usa `docker compose run --rm --no-deps …` (ver journal 2026-12-17).
+> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-01 (PR #1) y WP-02 (rama `claude/plan-adr-f644b0`) están hechos pero sin mergear; si el CI ya corre, mergea primero el PR #1 y luego el de WP-02, con OK del usuario. Pregunta si se aceptan ADR-0008 a ADR-0012. Luego sigue con **WP-03** (`docs/plans/wp-03-bloques.md`) según ADR-0011 y ADR-0012: saneador propio (no resolver `HtmlSanitizerInterface` de Filament, que permite `style`), biblioteca de medios y bloques usando las clases de `/_styleguide`. Para correr Docker desde un worktree usa `docker compose run --rm --no-deps …` (ver journal 2026-12-17).
 
 ---
 
 ## 2026-12-17 (2) · WP-03 Bloques, saneamiento y biblioteca de medios (Claude Code, desktop, worktree `plan-adr`)
 
 ### Qué se hizo
-- **Saneador** `App\Support\HtmlSanitizer` (ADR-0010) con `symfony/html-sanitizer` y **config propia** (la de Filament permite `style`). Lista permitida de elementos y atributos, `h1` → `h2`, imágenes e iframes solo del propio dominio o de YouTube/Vimeo/Google Maps. Se aplica al guardar (`dehydrateStateUsing` del `CodeEditor`) y al renderizar. Registrado como singleton.
-- **Biblioteca de medios** (ADR-0011): tabla `media`, modelo `Media` (metadatos al guardar, URLs relativas, `pagesUsing()`), `MediaResource` en `/admin/media` ("Upload image", alt obligatorio, columna "URL for HTML blocks" copiable, borrado bloqueado si una página usa la imagen), job `GenerateMediaVariants` (WebP 640/1024/1600 sin agrandar, `intervention/image` v4 + GD) y componente `<x-media :id :eager>` con `srcset`.
+- **Saneador** `App\Support\HtmlSanitizer` (ADR-0011) con `symfony/html-sanitizer` y **config propia** (la de Filament permite `style`). Lista permitida de elementos y atributos, `h1` → `h2`, imágenes e iframes solo del propio dominio o de YouTube/Vimeo/Google Maps. Se aplica al guardar (`dehydrateStateUsing` del `CodeEditor`) y al renderizar. Registrado como singleton.
+- **Biblioteca de medios** (ADR-0012): tabla `media`, modelo `Media` (metadatos al guardar, URLs relativas, `pagesUsing()`), `MediaResource` en `/admin/media` ("Upload image", alt obligatorio, columna "URL for HTML blocks" copiable, borrado bloqueado si una página usa la imagen), job `GenerateMediaVariants` (WebP 640/1024/1600 sin agrandar, `intervention/image` v4 + GD) y componente `<x-media :id :eager>` con `srcset`.
 - **10 bloques nuevos**: `stats`, `feature_grid`, `steps`, `comparison`, `case_study`, `before_after`, `testimonials`, `faq`, `service_area`, `video`. Campos comunes en `BlockFields` (eyebrow/heading/intro, fondo White/Soft green/Brand green, selector de imagen). `hero` acepta imagen opcional (se carga `eager` + `fetchpriority="high"`). El bloque `form` pasa a WP-06 (anotado en su plan).
 - Bug previo corregido: `hero` y `cta` fallaban con `Undefined array key` si faltaba la URL del botón.
 - Limpieza: se borró `app/Enums/Enums/UserRole.php` (enum vacío que quedó de WP-00).
@@ -155,29 +154,10 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 - `composer audit` reporta un aviso alto en `guzzlehttp/guzzle` (proxy por header en CLI, sin CVE): ya estaba antes de esta sesión; actualizar con `composer update guzzlehttp/guzzle`.
 
 ### Pendientes
-- Aceptar o cambiar ADR-0008 a 0011 (las dos últimas ya están implementadas tal como se propusieron).
-- Mergear en orden: PR #1 (WP-01) → esta rama (WP-02 + WP-03). El CI de GitHub sigue bloqueado por facturación.
+- Aceptar o cambiar ADR-0008, 0010, 0011 y 0012 (las dos últimas ya están implementadas tal como se propusieron).
+- PR de WP-02 + WP-03 hacia `staging` (ADR-0009: los PRs de trabajo van a `staging`; el CI solo corre en el release `staging` → `main`). Antes de abrirlo se rebasó sobre `staging` (que ya tiene WP-01 por el PR #1, mergeado el 17 dic) y **los ADR de esta rama se renumeraron 0009–0011 → 0010–0012**, porque `main` ya tenía un ADR-0009 (CI). Los textos de las entradas anteriores ya usan los números nuevos.
 - Lighthouse (WP-02), logo SVG (cliente), copy de la franja del footer.
 - `rich_text` usa el renderizador de Filament, cuyo saneador permite `style` (riesgo bajo: solo CSS). Revisar en WP-04 al abrir el admin a diseñadores.
 
 ### Prompt de continuación
-> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-01 (PR #1), WP-02 y WP-03 (rama `claude/plan-adr-f644b0`) están hechos pero sin mergear. Sigue con **WP-04** (`docs/plans/wp-04-admin-roles-versiones.md`): policies admin/designer (incluye `MediaResource`: el diseñador sube y edita imágenes; decidir si puede borrar), `UserResource`, flujo borrador → publicado, `page_versions` con restaurar y preview firmada. Antes de dar acceso a diseñadores, decide qué hacer con `rich_text` (renderizador de Filament permite `style`). Para Docker desde un worktree: `docker compose run --rm --no-deps …`; ojo que el worker `queue` corriendo es el de otro worktree (ver journal 2026-12-17 (2)).
-
----
-
-## 2026-12-17 (3) · Merge de WP-02 + WP-03 sobre WP-01 (Claude Code, desktop)
-
-### Qué se hizo
-- Merge de `claude/plan-adr-f644b0` (WP-02 + WP-03) sobre la rama que ya tenía WP-01 mergeado (PR #1). Conflictos solo en `docs/journal.md` y `docs/plans/roadmap.md`; el código mergeó sin conflictos.
-- **Choque de números de ADR:** las dos ramas crearon un ADR-0009 distinto. Se queda en 0009 el de front-end sin framework JS (escrito primero y citado en código, CSS, vistas y docs) y el de CI pasa a **ADR-0012** (`docs/adr/0012-ci-solo-al-pasar-a-produccion.md`); se actualizaron `AGENTS.md`, `.github/workflows/ci.yml`, `.github/dependabot.yml` y el journal. El commit `7a5bcf9` lo sigue llamando ADR-0009.
-- Journal: se conservó el prompt de continuación de WP-01 de la rama con CI verde (el otro decía que la facturación seguía bloqueada) y la sección de CI pasó de la entrada de WP-00 a la de WP-01, donde corresponde.
-- Roadmap: WP-01 ✅, WP-02 🟡 (falta Lighthouse y logo), WP-03 ✅.
-
-### Pendientes
-- Aceptar o cambiar ADR-0008 a ADR-0011 (Lamb).
-- Lighthouse (WP-02, en staging), logo SVG y favicon (cliente), copy de la franja del footer.
-- Proteger `main` si el plan de GitHub lo permite; revisar el PR de Dependabot de GitHub Actions.
-- `rich_text` y el saneador de Filament que permite `style` (WP-04).
-
-### Prompt de continuación
-> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-01, WP-02 (salvo Lighthouse y logo) y WP-03 están mergeados. Las ramas de trabajo salen de `staging` y vuelven a `staging` (ADR-0012); corre tests y Pint en Docker antes de cada push. Sigue con **WP-04** (`docs/plans/wp-04-admin-roles-versiones.md`): policies admin/designer (incluye `MediaResource`: el diseñador sube y edita imágenes; decidir si puede borrar), `UserResource`, flujo borrador → publicado, `page_versions` con restaurar y preview firmada. Antes de dar acceso a diseñadores, decide qué hacer con `rich_text` (renderizador de Filament permite `style`). Aplica la migración `media` si tu base no la tiene (`php artisan migrate`). En esta máquina MySQL está en 3317 (`FORWARD_DB_PORT`).
+> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-01 está en `main`/`staging`; WP-02 y WP-03 están en el PR de la rama `claude/plan-adr-f644b0` hacia `staging` (mergearlo con OK del usuario). Las ramas nuevas salen de `staging` y sus PRs van a `staging` (ADR-0009). Sigue con **WP-04** (`docs/plans/wp-04-admin-roles-versiones.md`): policies admin/designer (incluye `MediaResource`: el diseñador sube y edita imágenes; decidir si puede borrar), `UserResource`, flujo borrador → publicado, `page_versions` con restaurar y preview firmada. Antes de dar acceso a diseñadores, decide qué hacer con `rich_text` (renderizador de Filament permite `style`). Para Docker desde un worktree: `docker compose run --rm --no-deps …`; ojo que el worker `queue` corriendo es el de otro worktree (ver journal 2026-12-17 (2)).

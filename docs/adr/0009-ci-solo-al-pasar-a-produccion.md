@@ -1,4 +1,4 @@
-# ADR-0012: CI solo al pasar a producción; pruebas locales primero
+# ADR-0009: CI solo al pasar a producción; pruebas locales primero
 
 - **Estado:** Aceptado
 - **Fecha:** 2026-12-17

@@ -23,7 +23,7 @@ class MediaForm
                             ->disk('public')
                             ->visibility('public')
                             ->directory(fn (): string => 'media/'.now()->format('Y/m'))
-                            // SVG no: puede llevar scripts (ADR-0011).
+                            // SVG no: puede llevar scripts (ADR-0012).
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->maxSize(8192)
                             ->storeFileNamesIn('filename')

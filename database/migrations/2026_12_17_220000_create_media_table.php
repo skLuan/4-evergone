@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** Biblioteca de medios (ADR-0011). */
+/** Biblioteca de medios (ADR-0012). */
 return new class extends Migration
 {
     public function up(): void

@@ -37,8 +37,8 @@ Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, un
 |---|---|
 | `app/Models/Page.php` | Página: `slug`, `status`, `blocks` (JSON), campos SEO |
 | `app/Filament/Blocks/` | Un archivo por tipo de bloque + `BlockRegistry` + `BlockFields` (encabezado, fondo e imagen comunes) |
-| `app/Support/HtmlSanitizer.php` | Saneador del bloque HTML con config propia (ADR-0010) |
-| `app/Models/Media.php`, `app/Filament/Resources/Media/` | Biblioteca de medios; variantes WebP en `app/Jobs/GenerateMediaVariants.php`; `<x-media :id>` (ADR-0011) |
+| `app/Support/HtmlSanitizer.php` | Saneador del bloque HTML con config propia (ADR-0011) |
+| `app/Models/Media.php`, `app/Filament/Resources/Media/` | Biblioteca de medios; variantes WebP en `app/Jobs/GenerateMediaVariants.php`; `<x-media :id>` (ADR-0012) |
 | `app/Filament/Resources/Pages/` | Recurso de Filament (formulario en `Schemas/PageForm.php`, tabla en `Tables/PagesTable.php`) |
 | `app/Http/Controllers/PageController.php` | Renderiza páginas publicadas |
 | `routes/web.php` | Ruta catch-all `/{slug}` **al final**; rutas nuevas van antes |
@@ -50,7 +50,7 @@ Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, un
 | `database/seeders/PageSeeder.php` | Páginas mínimas (borrador parafraseado de producción) |
 | `docs/designers/brief.md` | Reglas del bloque HTML para diseñadores y sus agentes (contrato de `fe-*`, lo vigila `DesignerBriefTest`) |
 | `resources/views/styleguide.blade.php` | `/_styleguide`: todas las clases `fe-*` renderizadas (404 en producción) |
-| `resources/js/app.js` | JS público nativo: menú móvil y dropdown (ADR-0009, sin Alpine) |
+| `resources/js/app.js` | JS público nativo: menú móvil y dropdown (ADR-0010, sin Alpine) |
 
 ## Reglas del proyecto (no negociables)
 1. **Teléfono oficial:** `(954) 514-7295` / `tel:+19545147295`. Siempre desde `config('site.phone')`, nunca escrito a mano en vistas.
@@ -65,7 +65,7 @@ Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, un
 10. **Secretos** solo en `.env` / GitHub Secrets. Nunca en el repo ni en el journal.
 11. **Decisiones de arquitectura nuevas** → ADR nuevo en `docs/adr/` (usa `0000-template.md`). Si cambias una decisión, marca el ADR anterior como reemplazado.
 
-## Ramas y CI (ADR-0012)
+## Ramas y CI (ADR-0009)
 - El trabajo sale de `staging` y vuelve a `staging`. Los PRs de trabajo apuntan a `staging`, **nunca a `main`**.
 - `main` es producción: solo recibe el PR de release `staging` → `main`. Es lo único que corre GitHub Actions (cuesta dinero).
 - Por eso los tests y Pint **se corren en local (Docker) antes de cada push**; el CI no es la red de seguridad del día a día.

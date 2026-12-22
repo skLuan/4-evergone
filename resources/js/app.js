@@ -1,4 +1,4 @@
-// JS del sitio público (ADR-0009): nativo y de mejora progresiva. Sin esto, todo se lee y se navega.
+// JS del sitio público (ADR-0010): nativo y de mejora progresiva. Sin esto, todo se lee y se navega.
 
 const toggle = document.querySelector('[data-menu-toggle]');
 const panel = document.querySelector('[data-menu-panel]');

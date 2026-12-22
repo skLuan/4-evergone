@@ -14,7 +14,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
-/** Biblioteca de medios (ADR-0011). Admins y diseñadores suben imágenes y copian su URL. */
+/** Biblioteca de medios (ADR-0012). Admins y diseñadores suben imágenes y copian su URL. */
 class MediaResource extends Resource
 {
     protected static ?string $model = Media::class;
