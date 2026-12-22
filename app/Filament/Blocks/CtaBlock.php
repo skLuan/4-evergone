@@ -21,7 +21,7 @@ class CtaBlock
                 TextInput::make('heading')->required(),
                 Textarea::make('body')->rows(2),
                 TextInput::make('button_label')->default('Request a Property Assessment'),
-                TextInput::make('button_url')->default('/contact'),
+                BlockFields::url('button_url')->default('/contact'),
                 Toggle::make('show_phone')->label('Show phone button')->default(true),
             ]);
     }

@@ -66,9 +66,10 @@ POST /forms/assessment
 ```
 users            id, name, email, password, role (admin|designer), timestamps
 pages            id, title, slug UNIQUE, status (draft|published), blocks JSON,
+                 draft JSON (cambios sin publicar, ADR-0013),
                  meta_title, meta_description, og_image, canonical_url, noindex bool,
                  schema_type, published_at, timestamps
-page_versions    id, page_id FK, user_id FK, blocks JSON, meta JSON, created_at      (WP-04)
+page_versions    id, page_id FK, user_id FK, event, blocks JSON, meta JSON, created_at (WP-04)
 media            id, disk, path, filename, mime_type, size, width, height, alt, caption,
                  variants JSON, uploaded_by FK, timestamps                            (WP-03, ADR-0012)
 redirects        id, from_path UNIQUE, to_path, status_code (301|302), hits, timestamps (WP-05)

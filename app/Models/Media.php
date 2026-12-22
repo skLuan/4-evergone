@@ -123,11 +123,11 @@ class Media extends Model
             ->implode(', ');
     }
 
-    /** Páginas cuyos bloques referencian esta imagen. */
+    /** Páginas cuyos bloques, publicados o pendientes, referencian esta imagen. */
     public function pagesUsing(): Collection
     {
-        return Page::query()->get(['id', 'title', 'slug', 'blocks'])
-            ->filter(fn (Page $page) => self::referencesIn($page->blocks ?? [], $this->id))
+        return Page::query()->get(['id', 'title', 'slug', 'blocks', 'draft'])
+            ->filter(fn (Page $page) => self::referencesIn([$page->blocks ?? [], $page->draft ?? []], $this->id))
             ->values();
     }
 

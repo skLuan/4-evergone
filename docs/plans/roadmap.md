@@ -8,9 +8,9 @@ El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesi
 |---|---|---|---|---|
 | 00 | Bootstrap: Laravel 13 + Filament, Docker, modelo Page, páginas sembradas, docs | — | 16 dic | ✅ Hecho |
 | 01 | Entorno local verificado en Windows + repo en GitHub + CI | 00 | 19 dic | ✅ Hecho (falta proteger `main`) |
-| 02 | Tema: tokens de marca, layout, header/footer, librería `fe-*` | 01 | 23 dic | 🟡 En PR a `staging`; falta Lighthouse y logo |
-| 03 | Librería de bloques + saneamiento del bloque HTML | 02 | 30 dic | 🟡 En PR a `staging`; bloque `form` pasa a WP-06 |
-| 04 | Admin: roles, borradores/publicación, versiones, preview | 03 | 6 ene | ⬜ |
+| 02 | Tema: tokens de marca, layout, header/footer, librería `fe-*` | 01 | 23 dic | ✅ En `staging`; falta Lighthouse y logo |
+| 03 | Librería de bloques + saneamiento del bloque HTML | 02 | 30 dic | ✅ En `staging`; bloque `form` pasa a WP-06 |
+| 04 | Admin: roles, borradores/publicación, versiones, preview | 03 | 6 ene | 🟡 Hecho en rama; falta PR a `staging` |
 | 05 | SEO: campos, títulos, JSON-LD, sitemap, robots, redirecciones | 04 | 9 ene | ⬜ |
 | 06 | Formularios y leads (assessment + careers), email, anti-spam | 02 | 9 ene | ⬜ |
 | 07 | Integración FieldRoutes (cola, reintentos, logs) | 06 + credenciales del cliente | 16 ene | ⬜ bloqueado |
@@ -28,7 +28,7 @@ El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesi
 - [ ] Logo en SVG y favicon (WP-02). Mientras tanto el header muestra la marca como texto.
 
 ## Decisiones abiertas (ADR en estado Propuesto)
-- ADR-0008 `vendor/` en volumen de Docker · ADR-0010 front-end sin framework JS · ADR-0011 saneamiento con `symfony/html-sanitizer` · ADR-0012 biblioteca de medios propia. Lamb las acepta o las cambia antes de WP-03.
+- ADR-0008 `vendor/` en volumen de Docker · ADR-0010 front-end sin framework JS · ADR-0011 saneamiento con `symfony/html-sanitizer` · ADR-0012 biblioteca de medios propia · ADR-0013 cambios pendientes en páginas publicadas. Todas ya están implementadas; falta que Lamb las acepte o las cambie.
 
 ## Gestión
 - Tablero: Notion → The Lamb Studio → Projects and roadmaps → Tasks → vista "4-evergone", tarea "Migration to WordPress — Squarespace → Hostinger". **Esa tarea todavía describe WordPress**: actualizarla al stack de ADR-0001.

@@ -10,7 +10,9 @@ Dar acceso a los diseñadores sin riesgo: editan borradores, el admin publica, t
 4. Tabla `page_versions` + observer que guarda una versión en cada `saved`. Relation manager en `PageResource` con acción "Restaurar".
 5. Preview: ruta `GET /preview/pages/{page}` con URL firmada temporal (30 min), renderiza aunque esté en borrador, con `noindex`. Botón "Vista previa" en el formulario de la página.
 
+> **Hecho el 22 dic.** El flujo quedó como dice ADR-0013: guardar no cambia el estado, deja los cambios pendientes. No se hizo la acción opcional "Solicitar revisión": la lista de páginas tiene la etiqueta y el filtro "Unpublished changes".
+
 ## Criterios de aceptación
-- [ ] Un usuario `designer` no puede publicar ni ver usuarios (tests de policy).
-- [ ] Restaurar una versión deja la página como estaba.
-- [ ] La preview de un borrador funciona y la URL expira.
+- [x] Un usuario `designer` no puede publicar ni ver usuarios (tests de policy).
+- [x] Restaurar una versión deja la página como estaba (como borrador; un admin la publica, ADR-0013).
+- [x] La preview de un borrador funciona y la URL expira.

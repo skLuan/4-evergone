@@ -24,9 +24,9 @@ class HeroBlock
                 Textarea::make('subheading')->rows(3)->maxLength(500),
                 Grid::make(2)->schema([
                     TextInput::make('cta_label')->label('Primary button label'),
-                    TextInput::make('cta_url')->label('Primary button URL')->placeholder('/contact'),
+                    BlockFields::url('cta_url')->label('Primary button URL')->placeholder('/contact'),
                     TextInput::make('secondary_cta_label')->label('Secondary button label'),
-                    TextInput::make('secondary_cta_url')->label('Secondary button URL')->placeholder('tel:+19545147295'),
+                    BlockFields::url('secondary_cta_url')->label('Secondary button URL')->placeholder('tel:+19545147295'),
                 ]),
                 BlockFields::image()->helperText('Optional. Shown next to the heading on desktop and loaded first (it is usually the largest element on screen).'),
             ]);
