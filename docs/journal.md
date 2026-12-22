@@ -270,8 +270,8 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 - La suite completa tarda unos 40 s con un contenedor y un `TEST_TOKEN` por archivo de tests.
 
 ### Pendientes
-- Pasar esta rama a `develop`. En la copia principal hay cambios de docs sin commit (ADR-0015 a 0017, WP-13 a 15) que tocan `journal.md` y `roadmap.md`: conviene confirmarlos antes del merge.
+- WP-05 ya está en `develop`. WP-13 está en curso en `claude/wp-13-editor-secciones`, que salió de antes de WP-05: al traer `develop` hay que resolver los archivos que tocan los dos y correr las migraciones.
 - Confirmar el horario del sábado (cliente): ahora también sale en el JSON-LD.
 
 ### Prompt de continuación
-> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Haz `git fetch`; lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-05 está en `claude/wp-05-seo-cd89e3`; comprueba que ya esté en `develop` y crea tu rama desde ahí. Si Lamb aceptó ADR-0015, sigue **WP-13** (va primero según Lamb); si no, **WP-06** (`docs/plans/wp-06-formularios-leads.md`, ADR-0004). Ojo en WP-06: el HTML público está en caché (`PageCache`), así que el formulario no puede llevar `@csrf` ni errores de sesión en la página.
+> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Haz `git fetch`; lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-05 está en `develop`; crea tu rama desde ahí. WP-13 está en curso en `claude/wp-13-editor-secciones`. El siguiente sin empezar es **WP-06** (`docs/plans/wp-06-formularios-leads.md`, ADR-0004). Ojo en WP-06: el HTML público está en caché (`PageCache`), así que el formulario no puede llevar `@csrf` ni errores de sesión en la página.
