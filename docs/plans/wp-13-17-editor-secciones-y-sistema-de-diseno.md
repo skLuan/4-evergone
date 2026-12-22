@@ -29,6 +29,7 @@ En paralelo: WP-05 y WP-06, que siguen siendo obligatorios para el 30 de enero. 
 11. [x] Apagado de emergencia: `SECTION_JS_ENABLED` y un interruptor por sección.
 12. [x] `Page::normalize()` compara el código como texto, sin sanearlo.
 13. [x] Brief v2: clases del tema primero, formato `<style>` + HTML + `<script>`, `selector`, `section`, prefijo en `@keyframes`, contenido visible sin JS, `prefers-reduced-motion`. Actualizar también `AGENTS.md` y `architecture.md` §7.
+14. [x] Ajustes tras la revisión de Lamb (ADR-0021): barra fija con título y dirección, paneles movibles de SEO y Layers, hero en HTML, menos cuadros.
 
 ### Criterios de aceptación
 - [x] Pegar un texto con las tres partes funciona de una vez, y la animación corre en el live preview sin guardar.

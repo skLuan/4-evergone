@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\PageStatus;
 use App\Enums\PageVersionEvent;
+use App\Filament\Blocks\HeroBlock;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -282,7 +283,8 @@ class Page extends Model
         return Arr::sortRecursive(array_filter(
             $values,
             fn (mixed $value, string $key): bool => ! in_array($value, [null, '', []], true)
-                && ! ($value === false && str_ends_with($key, '.js_off')),
+                && ! ($value === false && str_ends_with($key, '.js_off'))
+                && ! ($value === HeroBlock::FIELDS && str_ends_with($key, '.data.format')),
             ARRAY_FILTER_USE_BOTH,
         ));
     }

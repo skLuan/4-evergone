@@ -5,6 +5,8 @@ namespace App\Filament\Blocks;
 use App\Filament\Components\SectionWorkspace;
 use Filament\Forms\Components\Builder\Block;
 
+use function Filament\Support\generate_icon_html;
+
 /**
  * Lista de bloques disponibles en el editor de páginas (ADR-0002).
  *
@@ -46,6 +48,22 @@ class BlockRegistry
                 SectionWorkspace::make($class::TYPE)->schema($block->getDefaultChildComponents()),
             ]);
         }, self::BLOCKS);
+    }
+
+    /** Nombre e icono (HTML) de cada tipo. @return array<string, array{label: string, icon: string}> */
+    public static function catalog(): array
+    {
+        $catalog = [];
+
+        foreach (self::BLOCKS as $class) {
+            $block = $class::make();
+            $catalog[$class::TYPE] = [
+                'label' => (string) $block->getLabel(),
+                'icon' => (string) generate_icon_html($block->getIcon())?->toHtml(),
+            ];
+        }
+
+        return $catalog;
     }
 
     /** @return list<string> */

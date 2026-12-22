@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-use App\Filament\Blocks\HtmlBlock;
+use App\Filament\Blocks\HeroBlock;
 
 /**
  * JS nuevo o cambiado que un admin debe leer antes de publicar (ADR-0015).
@@ -47,15 +47,16 @@ class ScriptReview
             $position++;
             $data = $block['data'] ?? [];
 
-            if (($block['type'] ?? null) !== HtmlBlock::TYPE || ($data['js_off'] ?? false)) {
-                continue;
-            }
-
-            $js = SectionCode::parse($data['html'] ?? null)->js;
+            $type = $block['type'] ?? null;
+            $js = ($data['js_off'] ?? false) ? '' : (SectionCode::fromBlock($type, $data)?->js ?? '');
 
             if ($js !== '') {
                 $scripts[] = [
-                    'label' => filled($data['label'] ?? null) ? $data['label'] : "Section {$position}",
+                    'label' => match (true) {
+                        $type === HeroBlock::TYPE => 'Hero',
+                        filled($data['label'] ?? null) => $data['label'],
+                        default => "Section {$position}",
+                    },
                     'js' => $js,
                     'unusual' => array_keys(array_filter(self::UNUSUAL, fn (string $pattern): bool => (bool) preg_match($pattern, $js))),
                 ];

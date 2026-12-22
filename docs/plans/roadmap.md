@@ -34,7 +34,7 @@ El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesi
 
 ## Decisiones abiertas (ADR en estado Propuesto)
 - ADR-0008 `vendor/` en volumen de Docker · ADR-0010 front-end sin framework JS · ADR-0011 saneamiento con `symfony/html-sanitizer` · ADR-0012 biblioteca de medios propia · ADR-0014 cambios pendientes en páginas publicadas. Todas ya están implementadas; falta que Lamb las acepte o las cambie.
-- ADR-0015 a ADR-0020: **aceptados** por Lamb el 22 dic. 0015 y 0019 están implementados (WP-13).
+- ADR-0015 a ADR-0021: **aceptados** por Lamb el 22 dic. 0015, 0019 y 0021 están implementados (WP-13).
 - **Visibilidad del repo:** en GitHub está **público**, aunque WP-01 lo planeaba privado. Público: Actions con runners estándar no gasta minutos y las reglas de rama son gratis, pero cualquiera lee el código y los docs. Privado: se pagan minutos y los rulesets/environments dependen del plan de GitHub. Decide Lamb.
 
 ## Gestión

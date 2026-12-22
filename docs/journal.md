@@ -301,3 +301,25 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 
 ### Prompt de continuación
 > Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Haz `git fetch`; lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. Confirma que WP-13 ya está en `develop` y si WP-05 (`claude/wp-05-seo-cd89e3`) se unió. Sigue con **WP-17** (`docs/plans/wp-13-17-editor-secciones-y-sistema-de-diseno.md`, ADR-0020): datos del negocio y etiquetas, antes de que entren los diseñadores. Las etiquetas tienen que funcionar también dentro del código de una sección (`App\Support\SectionCode`) y en su preview.
+
+---
+
+## 2026-12-22 · WP-13, ajustes tras la revisión de Lamb (Claude Code, desktop, misma rama)
+
+### Qué se hizo (ADR-0021)
+- **Barra fija** con título y dirección editables, estado, Layers, SEO, Preview, Save draft y Publish. Se fueron las pestañas, el cuadro de título/slug y los botones del final.
+- **SEO** y **Layers** en paneles movibles. Layers lista las secciones: clic para ir, arrastrar o Alt + ↑ ↓ para mover.
+- **Hero en HTML por defecto**, con *Simple fields* como opción. Los heroes ya guardados no cambian. El hero conserva su `<h1>`.
+- Menos cuadros: uno por sección; las listas de adentro (FAQ, tarjetas) se separan con una línea.
+
+### Verificado
+- Tests y Pint en verde. En Chrome, con una base SQLite aparte: el hero real de Lamb en el preview y en el sitio, mover paneles y capas, error de SEO con el panel cerrado, tema claro y página nueva. En el navegador integrado: 375 y 1024 px.
+- **No verificado:** Firefox y Safari.
+
+### Hallazgos
+- Los heroes de Squarespace traen la imagen desde `images.squarespace-cdn.com`: se quita y el editor avisa. Hay que subirlas a Media library (ese sitio se apaga en febrero). También piden Quasimoda y Raleway, que el sitio no carga: se ven con la fuente de reserva.
+- Para una copia de prueba, `php artisan serve` no pasa las variables `-e` a la web; `php -S` sí.
+
+### Pendientes
+- Decidir si se cargan Quasimoda (requiere licencia) y Raleway, o si los diseños pasan a DM Serif Display y DM Sans.
+- Unir la rama a `develop`. El prompt de continuación de la entrada anterior sigue vigente (WP-17).

@@ -86,6 +86,7 @@ Formato de `pages.blocks`:
 ```json
 [
   { "type": "hero", "data": { "eyebrow": "...", "heading": "...", "subheading": "...", "cta_label": "...", "cta_url": "/contact" } },
+  { "type": "hero", "data": { "format": "html", "html": "<section>...<h1>...</h1></section>" } },
   { "type": "html", "data": { "html": "<section class=\"fe-section\">...</section>" } }
 ]
 ```

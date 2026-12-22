@@ -31,7 +31,7 @@ class HtmlSanitizer
         'strong' => [], 'em' => [], 'b' => [], 'i' => [], 'small' => [], 'sup' => [], 'sub' => [], 'mark' => [],
         'ul' => [], 'ol' => ['start', 'reversed'], 'li' => [], 'dl' => [], 'dt' => [], 'dd' => [],
         'a' => ['href', 'target', 'rel'],
-        'img' => ['src', 'srcset', 'sizes', 'alt', 'width', 'height', 'loading', 'decoding'],
+        'img' => ['src', 'srcset', 'sizes', 'alt', 'width', 'height', 'loading', 'decoding', 'fetchpriority'],
         'picture' => [], 'source' => ['srcset', 'sizes', 'media', 'type', 'width', 'height'],
         'figure' => [], 'figcaption' => [], 'blockquote' => ['cite'], 'cite' => [], 'q' => [],
         'table' => [], 'caption' => [], 'thead' => [], 'tbody' => [], 'tfoot' => [], 'tr' => [],
@@ -81,7 +81,8 @@ class HtmlSanitizer
         return trim($this->sanitizer()->sanitize($html));
     }
 
-    public function sanitizeSection(string $html): string
+    /** @param  bool  $keepsFirstH1  solo para el hero, que pone el <h1> de la página */
+    public function sanitizeSection(string $html, bool $keepsFirstH1 = false): string
     {
         $config = $this->config();
         $attributes = [...self::GLOBAL_ATTRIBUTES, ...self::SECTION_ATTRIBUTES];
@@ -99,7 +100,14 @@ class HtmlSanitizer
             $config = $config->allowElement($element, [...$attributes, ...$own]);
         }
 
-        $html = preg_replace('/<(\/?)h1\b/i', '<$1h2', $html);
+        if ($keepsFirstH1) {
+            $config = $config->allowElement('h1', $attributes);
+        }
+
+        $seen = ['' => 0, '/' => 0];
+        $html = preg_replace_callback('/<(\/?)h1\b/i', function (array $match) use (&$seen, $keepsFirstH1): string {
+            return $keepsFirstH1 && $seen[$match[1]]++ === 0 ? $match[0] : "<{$match[1]}h2";
+        }, $html);
 
         return trim((new SymfonySanitizer($config))->sanitize($html));
     }

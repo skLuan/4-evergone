@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Pages\Pages;
 
+use App\Filament\Components\PageEditor;
 use App\Filament\Resources\Pages\PageResource;
 use App\Models\Page;
 use App\Support\ScriptReview;
@@ -23,6 +24,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class EditPage extends EditRecord
 {
+    use HasEditorBar;
+
     protected static string $resource = PageResource::class;
 
     /** Espacio para ver el código y el preview lado a lado (ADR-0019). */
@@ -40,12 +43,16 @@ class EditPage extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            ...PageEditor::panelActions(),
+
             Action::make('preview')
                 ->color('gray')
                 ->icon('heroicon-o-eye')
                 ->tooltip('Opens the last saved draft')
                 ->url(fn (Page $record): string => route('pages.preview.open', $record))
                 ->openUrlInNewTab(),
+
+            $this->getSaveFormAction()->color('gray'),
 
             Action::make('publish')
                 ->label(fn (Page $record): string => $record->isPublished() ? 'Publish changes' : 'Publish')

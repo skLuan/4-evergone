@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Filament\Blocks\HeroBlock;
+use App\Filament\Blocks\HtmlBlock;
+
 /**
  * Código de una sección HTML, tal como lo entrega la IA: <style> + HTML + <script> en un solo
  * texto (ADR-0015). La base guarda ese texto SIN limpiar: esta clase es la única salida permitida.
@@ -18,7 +21,22 @@ class SectionCode
         public readonly array $warnings,
     ) {}
 
-    public static function parse(?string $code, string $sectionId = 's1'): self
+    /**
+     * El código de un bloque, o null si ese bloque no lleva código.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function fromBlock(?string $type, array $data, string $sectionId = 's1'): ?self
+    {
+        return match (true) {
+            $type === HtmlBlock::TYPE => self::parse($data['html'] ?? null, $sectionId),
+            $type === HeroBlock::TYPE && HeroBlock::usesHtml($data) => self::parse($data['html'] ?? null, $sectionId, isHero: true),
+            default => null,
+        };
+    }
+
+    /** @param  bool  $isHero  el hero es la única sección que conserva su <h1> */
+    public static function parse(?string $code, string $sectionId = 's1', bool $isHero = false): self
     {
         $code = str_replace(["\r\n", "\r"], "\n", (string) $code);
         $styles = $scripts = $sources = $warnings = [];
@@ -54,12 +72,17 @@ class SectionCode
         $css = SectionCss::scope(implode("\n", $styles), '[data-section="'.$sectionId.'"]');
 
         return new self(
-            html: app(HtmlSanitizer::class)->sanitizeSection($html),
+            html: app(HtmlSanitizer::class)->sanitizeSection($html, keepsFirstH1: $isHero),
             css: $css['css'],
             js: $js,
             libraries: self::libraries($js, $sources),
-            warnings: array_values(array_unique([...$warnings, ...$css['warnings'], ...self::htmlWarnings($html)])),
+            warnings: array_values(array_unique([...$warnings, ...$css['warnings'], ...self::h1Warnings($html, $isHero), ...self::htmlWarnings($html)])),
         );
+    }
+
+    public function hasH1(): bool
+    {
+        return (bool) preg_match('~<h1\b~i', $this->html);
     }
 
     /**
@@ -145,10 +168,22 @@ class SectionCode
     }
 
     /** @return list<string> */
+    private static function h1Warnings(string $html, bool $isHero): array
+    {
+        $count = preg_match_all('~<h1\b~i', $html);
+
+        return match (true) {
+            ! $isHero && $count > 0 => ['The <h1> becomes an <h2>: only the Hero has the <h1> of the page.'],
+            $isHero && $count > 1 => ['Only the first <h1> stays. The others become <h2>.'],
+            $isHero && $count === 0 && trim($html) !== '' => ['This hero has no <h1>. Put the main heading in one; until then, search engines get the page title.'],
+            default => [],
+        };
+    }
+
+    /** @return list<string> */
     private static function htmlWarnings(string $html): array
     {
         $checks = [
-            '~<h1\b~i' => 'The <h1> becomes an <h2>: the page already has its own <h1>.',
             '~<[a-z][^>]*\son[a-z]+\s*=~i' => 'onclick="" and similar attributes are removed. Use addEventListener in the <script>.',
             '~<(?:form|input|select|textarea)\b~i' => 'Forms are removed. Use the site form instead.',
             '~<link\b~i' => '<link> tags are removed. The brand fonts are already loaded.',

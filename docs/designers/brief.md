@@ -3,7 +3,7 @@
 > Pega este documento completo como instrucciones de sistema de tu agente antes de pedirle una sección. Estado: **v2** (WP-13): la sección puede traer su propio CSS y JS.
 
 ## Qué estás construyendo
-Una **sección** del cuerpo de una página de 4-evergone.com. El header y el footer ya existen y no se tocan. Tu código se pega, completo y de una vez, en un bloque "HTML" dentro del editor de páginas en `/admin`.
+Una **sección** del cuerpo de una página de 4-evergone.com. El header y el footer ya existen y no se tocan. Tu código se pega, completo y de una vez, en un bloque "HTML" (o "Hero (H1)", si es el encabezado de la página) dentro del editor de páginas en `/admin`.
 
 ## Formato de entrega
 Un solo texto, en este orden. `<style>` y `<script>` son opcionales: si las clases del tema alcanzan, entrega solo HTML.
@@ -29,9 +29,9 @@ No entregues una página completa (`<html>`, `<head>`, `<body>`).
 - Teléfono: siempre `<a href="tel:+19545147295">(954) 514-7295</a>`.
 
 ## Reglas del HTML
-1. Solo HTML semántico: `section`, `div`, `h2`–`h4`, `p`, `ul/ol/li`, `a`, `img`, `figure`, `figcaption`, `blockquote`, `table`, `details/summary`.
+1. Solo HTML semántico: `section`, `div`, `h2`–`h4` (`h1` solo en el hero), `p`, `ul/ol/li`, `a`, `img`, `figure`, `figcaption`, `blockquote`, `table`, `details/summary`.
 2. También se permiten `button`, `svg`, `canvas`, `video`, `style=""`, `data-*` y `aria-*`. **Nada de** `<link>`, `onclick`/`on*`, `javascript:`, `<form>`, `<input>`, Tailwind por CDN ni frameworks: no se muestran, y el editor avisa qué quitó.
-3. **No uses `<h1>`**: la página ya tiene uno (lo pone el bloque Hero o el título).
+3. **`<h1>` solo en el hero.** El hero se pega en el bloque "Hero (H1)" con la opción HTML y lleva **un** `<h1>` con el título principal. En cualquier otra sección empieza en `<h2>`: un `<h1>` se convierte en `<h2>`.
 4. **Primero las clases de la lista de abajo.** Escribe CSS propio solo para lo que no cubren, con nombres de clase propios que no empiecen con `fe-`.
 5. Imágenes: súbelas primero en **Media library** (`/admin/media`) y copia la columna "URL for HTML blocks" (empieza con `/storage/`). Siempre con `alt` descriptivo, `width` y `height`. Una imagen enlazada desde otro sitio (por ejemplo, el CDN de Squarespace) no se muestra.
 6. Enlaces internos relativos (`/contact`, `/lawn-service`).

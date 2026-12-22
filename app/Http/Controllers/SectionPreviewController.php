@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Filament\Blocks\BlockRegistry;
-use App\Filament\Blocks\HtmlBlock;
 use App\Models\Page;
 use App\Support\SectionCode;
 use Illuminate\Http\JsonResponse;
@@ -36,8 +35,7 @@ class SectionPreviewController extends Controller
         try {
             $content = view("blocks.{$type}", ['data' => $data, 'sectionId' => 's1'])->render();
 
-            if ($type === HtmlBlock::TYPE) {
-                $code = SectionCode::parse($data['html'] ?? null);
+            if ($code = SectionCode::fromBlock($type, $data)) {
                 $warnings = $code->warnings;
 
                 if ($code->js !== '' && (! config('sections.js_enabled') || ($data['js_off'] ?? false))) {
