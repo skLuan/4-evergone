@@ -1,4 +1,4 @@
-# CI (WP-01, ADR-0009). Mantener php-version igual a docker/php/Dockerfile y a Hostinger.
+# CI (WP-01, ADR-0009, ADR-0013). Mantener php-version igual a docker/php/Dockerfile y a Hostinger.
 # Para ahorrar minutos de Actions, los tests corren solo al pasar a producción (PR hacia main)
 # o a mano desde la pestaña Actions. El día a día se prueba en local con Docker antes de subir.
 name: CI
@@ -20,6 +20,18 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
+      # main solo recibe staging. Va dentro de este job para que "tests" sea el único check obligatorio.
+      - name: Only staging can be merged into main
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [[ "$HEAD_REF" != "staging" || "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]]; then
+            echo "::error::Pull requests to main must come from the staging branch (got $HEAD_REPO:$HEAD_REF). Point this one to develop."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
 
       - uses: shivammathur/setup-php@v2

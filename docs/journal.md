@@ -161,3 +161,35 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 
 ### Prompt de continuación
 > Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-01 está en `main`/`staging`; WP-02 y WP-03 están en el PR de la rama `claude/plan-adr-f644b0` hacia `staging` (mergearlo con OK del usuario). Las ramas nuevas salen de `staging` y sus PRs van a `staging` (ADR-0009). Sigue con **WP-04** (`docs/plans/wp-04-admin-roles-versiones.md`): policies admin/designer (incluye `MediaResource`: el diseñador sube y edita imágenes; decidir si puede borrar), `UserResource`, flujo borrador → publicado, `page_versions` con restaurar y preview firmada. Antes de dar acceso a diseñadores, decide qué hacer con `rich_text` (renderizador de Filament permite `style`). Para Docker desde un worktree: `docker compose run --rm --no-deps …`; ojo que el worker `queue` corriendo es el de otro worktree (ver journal 2026-12-17 (2)).
+
+---
+
+## 2026-12-22 · WP-08 (parte 1): guía de deploy y workflows (Claude Code, desktop)
+
+### Qué se hizo
+- **`docs/deploy.md`**: cómo desplegar a staging y a producción, versiones, rollback, arreglo urgente, qué hacer si falla y configuración única de GitHub y Hostinger.
+- **ADR-0013** (Aceptado): producción se publica con un tag `vX.Y.Z` sobre `main`, después del merge; el tag sustituye la aprobación manual de ADR-0005. El trabajo sale de `develop` y vuelve a `develop` (antes `staging`, ADR-0009).
+- **`ci.yml`**: el PR a `main` falla si no viene de `staging`.
+- **`deploy.yml`** (nuevo): push a `staging` → staging; tag → producción; a mano → rollback. Apagado hasta definir `STAGING_DEPLOY_ENABLED` / `PRODUCTION_DEPLOY_ENABLED`.
+- Dependabot apunta a `develop`. `AGENTS.md`, `architecture.md`, WP-08, WP-11, roadmap y prompts actualizados.
+
+### Verificado
+- `actionlint` sin avisos. Validaciones de rama y tag probadas en local, casos buenos y malos.
+- Deploy simulado dos veces en un contenedor desechable (SSH sustituido por un shell local, SQLite, `composer --no-dev`): `.env`, medios, `public/storage` y `.well-known` sobreviven; los archivos viejos se borran; home, `/lawn-service` y `/admin/login` responden 200 y `/_styleguide` 404.
+- 68 tests y Pint en verde.
+
+### No verificado
+- El deploy real: no hay hosting ni secrets. Los pasos de Hostinger marcados con (✱) en la guía son suposiciones por comprobar.
+- El workflow no se ha ejecutado en GitHub.
+
+### Problemas / lecciones
+- `/up` responde 200 aunque el sitio esté en mantenimiento: el health check también pide `/admin/login`.
+- El repo está **público** en GitHub, aunque las entradas anteriores dicen privado. Decisión abierta en el roadmap.
+
+### Pendientes
+- Publicar `develop` en `origin`: Dependabot y los PRs de trabajo ya apuntan a ella.
+- Crear rulesets y environments en GitHub. Sin el ruleset, `main` sigue aceptando merges con el CI en rojo.
+- Resto de WP-08: hosting, secrets, cola en `routes/console.php`, email.
+
+### Prompt de continuación
+> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md`, `docs/plans/roadmap.md` y `docs/deploy.md`. Las ramas salen de `develop` y vuelven a `develop` (ADR-0013). WP-04 está en curso en la rama `claude/wp-04-admin`. Para seguir con WP-08 hace falta el hosting de staging: configura GitHub y Hostinger según la guía, programa la cola en `routes/console.php`, enciende `STAGING_DEPLOY_ENABLED`, haz el primer deploy a staging, prueba un rollback y corrige la guía con lo que Hostinger haga distinto.

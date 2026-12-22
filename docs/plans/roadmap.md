@@ -14,7 +14,7 @@ El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesi
 | 05 | SEO: campos, títulos, JSON-LD, sitemap, robots, redirecciones | 04 | 9 ene | ⬜ |
 | 06 | Formularios y leads (assessment + careers), email, anti-spam | 02 | 9 ene | ⬜ |
 | 07 | Integración FieldRoutes (cola, reintentos, logs) | 06 + credenciales del cliente | 16 ene | ⬜ bloqueado |
-| 08 | Deploy: Hostinger staging, GitHub Actions, cron/cola, SMTP + DNS de email | 01 | 23 dic (staging) / 16 ene (prod) | ⬜ |
+| 08 | Deploy: Hostinger staging, GitHub Actions, cron/cola, SMTP + DNS de email | 01 | 23 dic (staging) / 16 ene (prod) | 🟡 Guía y workflows escritos; falta hosting, secrets, cola y email |
 | 09 | Migración de contenido (export XML Squarespace, medios, correcciones de auditoría) | 03, 05 | 16 ene | ⬜ |
 | 10 | QA en staging + aprobación del cliente | 05–09 | 23 ene | ⬜ |
 | 11 | Go-live: producción en Hostinger del cliente + cutover DNS | 10 | 30 ene | ⬜ |
@@ -29,6 +29,7 @@ El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesi
 
 ## Decisiones abiertas (ADR en estado Propuesto)
 - ADR-0008 `vendor/` en volumen de Docker · ADR-0010 front-end sin framework JS · ADR-0011 saneamiento con `symfony/html-sanitizer` · ADR-0012 biblioteca de medios propia. Lamb las acepta o las cambia antes de WP-03.
+- **Visibilidad del repo:** en GitHub está **público**, aunque WP-01 lo planeaba privado. Público: Actions con runners estándar no gasta minutos y las reglas de rama son gratis, pero cualquiera lee el código y los docs. Privado: se pagan minutos y los rulesets/environments dependen del plan de GitHub. Decide Lamb.
 
 ## Gestión
 - Tablero: Notion → The Lamb Studio → Projects and roadmaps → Tasks → vista "4-evergone", tarea "Migration to WordPress — Squarespace → Hostinger". **Esa tarea todavía describe WordPress**: actualizarla al stack de ADR-0001.

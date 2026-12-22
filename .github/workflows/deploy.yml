@@ -1,0 +1,169 @@
+# Deploy por SSH a Hostinger (WP-08, ADR-0013). Guía: docs/deploy.md
+#   push a staging  -> environment "staging"
+#   push de tag v*  -> environment "production"
+#   a mano          -> el entorno sale de la ref elegida: rama staging, o un tag (rollback)
+# No corre tests: se corren en local y en el PR staging -> main (ADR-0009).
+# Mantener php-version igual a docker/php/Dockerfile, ci.yml y Hostinger.
+name: Deploy
+
+on:
+  push:
+    branches: [staging]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un deploy a la vez por entorno. No se cancela uno en curso: dejaría el servidor a medias.
+concurrency:
+  group: deploy-${{ startsWith(github.ref, 'refs/tags/') && 'production' || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Interruptores (variables del repo). Sin ellos el job se omite: no hay runs en rojo ni minutos gastados.
+    if: >-
+      (startsWith(github.ref, 'refs/tags/') && vars.PRODUCTION_DEPLOY_ENABLED == 'true') ||
+      (!startsWith(github.ref, 'refs/tags/') && vars.STAGING_DEPLOY_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ startsWith(github.ref, 'refs/tags/') && 'production' || 'staging' }}
+    env:
+      APP_URL: ${{ vars.APP_URL }}
+      PHP_BIN: ${{ vars.PHP_BIN || 'php' }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # hace falta el historial de main para validar el tag
+          persist-credentials: false
+
+      - name: Check ref
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/staging ]]; then
+            exit 0
+          fi
+          if [[ ! "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Only the staging branch or a vX.Y.Z tag can be deployed (got $GITHUB_REF)."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME is not on main. Merge staging into main first, then tag main."
+            exit 1
+          fi
+
+      - name: Check settings
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          for name in APP_URL DEPLOY_PATH SSH_HOST SSH_PORT SSH_USER SSH_KEY SSH_KNOWN_HOSTS; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::$name is not set in this GitHub environment. See docs/deploy.md."
+              exit 1
+            fi
+          done
+          if [[ ! "$DEPLOY_PATH" =~ ^/[A-Za-z0-9._/-]+$ ]]; then
+            echo "::error::DEPLOY_PATH must be an absolute path without spaces."
+            exit 1
+          fi
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, zip, gd, bcmath, exif
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Composer install
+        run: composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction --no-progress
+
+      - name: Build assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Configure SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key)
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host server
+            HostName $SSH_HOST
+            Port $SSH_PORT
+            User $SSH_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+          EOF
+
+      # Exige el .env en el destino: si DEPLOY_PATH está mal, falla aquí y no en el rsync --delete.
+      - name: Maintenance mode on
+        run: |
+          # shellcheck disable=SC2029 # las rutas se expanden aquí a propósito
+          ssh server "DEPLOY_PATH='$DEPLOY_PATH' PHP_BIN='$PHP_BIN' bash -s" <<'EOF'
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          [ -f .env ] || { echo "No .env in the deploy path: finish the server setup first."; exit 1; }
+          if [ -f vendor/autoload.php ]; then
+            # Si la versión anterior quedó rota, "down" falla y el deploy debe poder repararla.
+            "$PHP_BIN" artisan down --retry=60 < /dev/null || echo "Could not enable maintenance mode; continuing."
+          fi
+          EOF
+
+      # Nunca toca .env, storage/ (medios, CVs, logs) ni el enlace public/storage.
+      - name: Upload files
+        run: |
+          rsync -az --no-owner --no-group --delete \
+            --exclude='/.env' \
+            --exclude='/storage/' \
+            --exclude='/public/storage' \
+            --exclude='/public/.well-known/' \
+            --exclude='/node_modules/' \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/docker/' \
+            --exclude='/docs/' \
+            --exclude='/tests/' \
+            ./ "server:$DEPLOY_PATH/"
+
+      # Si algo falla aquí, el sitio queda en mantenimiento a propósito (docs/deploy.md, "Si un deploy falla").
+      - name: Migrate, cache and go live
+        run: |
+          # shellcheck disable=SC2029 # las rutas se expanden aquí a propósito
+          ssh server "DEPLOY_PATH='$DEPLOY_PATH' PHP_BIN='$PHP_BIN' bash -s" <<'EOF'
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          mkdir -p storage/app/public storage/app/private storage/logs \
+            storage/framework/cache/data storage/framework/sessions storage/framework/views
+          [ -e public/storage ] || ln -s ../storage/app/public public/storage
+          artisan() { "$PHP_BIN" artisan "$@" --no-interaction < /dev/null; }
+          artisan migrate --force
+          artisan optimize
+          artisan filament:optimize
+          artisan queue:restart
+          artisan up
+          EOF
+
+      # /up responde 200 aunque el sitio esté en mantenimiento; /admin/login no, y no depende del contenido.
+      - name: Health check
+        run: |
+          for path in /up /admin/login; do
+            curl --fail --silent --show-error --location --output /dev/null \
+              --retry 5 --retry-delay 3 --retry-all-errors "$APP_URL$path"
+          done

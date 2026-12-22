@@ -41,7 +41,7 @@ Documento de diseño del sistema. Las decisiones con sus alternativas están en 
                     │  MySQL/MariaDB  ·  storage/ (medios públicos, CVs privados)          │
                     │  cron → schedule:run → queue:work --stop-when-empty                  │
                     └──────────────────────────────────────────────────────────────────────┘
- GitHub (código) ──Actions: test + build + rsync/SSH──▶ staging (rama staging) / producción (rama main)
+ GitHub (código) ──Actions: build + rsync/SSH──▶ staging (push a staging) / producción (tag v* sobre main)
 ```
 
 ### Flujo de una página
@@ -93,7 +93,7 @@ Formato de `pages.blocks`:
 - **Leads**: se guardan antes de cualquier efecto externo; email y FieldRoutes van por cola con reintentos. Si la cola se detiene, los leads siguen en la base y visibles en el admin.
 - **Cola en hosting compartido**: cron cada minuto → `schedule:run` → `queue:work --stop-when-empty --max-time=50`. Latencia máxima de un email ≈ 1 minuto: aceptable.
 - **Backups**: backups diarios de Hostinger + `mysqldump` semanal descargado (WP-08).
-- **Deploy reversible**: cada deploy es un commit; volver atrás = re-desplegar el commit anterior. Las migraciones deben ser reversibles.
+- **Deploy reversible**: cada release es un tag `v*`; volver atrás = re-desplegar el tag anterior. El rollback no revierte migraciones: deben ser compatibles con la versión anterior del código. Ver `docs/deploy.md` y ADR-0013.
 
 ## 5. Monitoreo
 - Logs de Laravel (`storage/logs`) con canal diario.

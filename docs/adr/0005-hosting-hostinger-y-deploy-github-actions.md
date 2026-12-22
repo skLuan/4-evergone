@@ -1,6 +1,6 @@
 # ADR-0005: Hosting en Hostinger y deploy con GitHub Actions
 
-- **Estado:** Aceptado (detalles de plan por confirmar)
+- **Estado:** Aceptado (detalles de plan por confirmar); el punto 1 lo reemplaza ADR-0013: producción se publica con un tag `v*`
 - **Fecha:** 2026-12-16
 - **Decide:** Lamb
 

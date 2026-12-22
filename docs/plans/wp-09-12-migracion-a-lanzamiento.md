@@ -18,7 +18,7 @@
 - Recorrido con el cliente y aprobación por escrito.
 
 ## WP-11: Go-live (objetivo 30 ene)
-- Deploy de `main` a producción (Hostinger del cliente); migrar base y medios desde staging.
+- Publicar `v1.0.0`: PR `staging` → `main` y tag sobre `main` (`docs/deploy.md`), en el Hostinger del cliente; migrar base y medios desde staging.
 - En Squarespace Domains: bajar el TTL el día anterior; apuntar A/CNAME a Hostinger; **conservar exactos** MX, SPF, DKIM y verificaciones.
 - SSL activo, redirección HTTPS, www y sin www.
 - `robots.txt` de producción; enviar sitemap a Search Console; GA4 activo.

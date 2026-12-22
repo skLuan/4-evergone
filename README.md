@@ -5,6 +5,7 @@ Sitio web de **4-Evergone** (pest control y lawn care B2B en Palm Beach County),
 - Contexto y reglas para agentes: [`AGENTS.md`](AGENTS.md)
 - Arquitectura: [`docs/architecture.md`](docs/architecture.md) · Decisiones: [`docs/adr/`](docs/adr)
 - Plan: [`docs/plans/roadmap.md`](docs/plans/roadmap.md) · Bitácora: [`docs/journal.md`](docs/journal.md)
+- Deploy a staging y producción: [`docs/deploy.md`](docs/deploy.md)
 - Diseñadores: [`docs/designers/brief.md`](docs/designers/brief.md)
 
 ## Arranque local (Windows + Docker Desktop)

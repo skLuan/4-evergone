@@ -57,8 +57,8 @@ Tengo las credenciales de FieldRoutes en el .env local y la documentación en do
 
 ## WP-08: Deploy
 ```
-Sigue CLAUDE.md y ADR-0005. Trabaja en WP-08 (docs/plans/wp-08-deploy.md).
-Staging va en el plan de Hostinger de The Lamb. Escribe .github/workflows/deploy.yml, documenta los secrets que debo crear y el procedimiento de cron/cola en Hostinger. No subas secretos al repo.
+Sigue CLAUDE.md, ADR-0005 y ADR-0013. Trabaja en WP-08 (docs/plans/wp-08-deploy.md).
+La guía (docs/deploy.md) y .github/workflows/deploy.yml ya están escritos, sin probar contra un servidor. Staging va en el plan de Hostinger de The Lamb: guíame por la configuración única, programa la cola en routes/console.php, haz el primer deploy a staging y corrige la guía donde Hostinger se comporte distinto. No subas secretos al repo.
 ```
 
 ## WP-09 a WP-12

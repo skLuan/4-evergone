@@ -10,6 +10,7 @@ Sitio web de **4-Evergone** (control de plagas y cuidado de césped B2B para HOA
 - **Decisiones:** `docs/adr/` (léelas antes de proponer cambios de arquitectura). Diseño del sistema: `docs/architecture.md`.
 - **Plan de trabajo:** `docs/plans/roadmap.md` + un archivo por paquete de trabajo (`wp-XX-*.md`).
 - **Bitácora:** `docs/journal.md`.
+- **Deploy:** `docs/deploy.md` (staging, producción y rollback).
 
 ## Idiomas
 - Documentación, comentarios de arquitectura y commits: **español**.
@@ -65,10 +66,13 @@ Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, un
 10. **Secretos** solo en `.env` / GitHub Secrets. Nunca en el repo ni en el journal.
 11. **Decisiones de arquitectura nuevas** → ADR nuevo en `docs/adr/` (usa `0000-template.md`). Si cambias una decisión, marca el ADR anterior como reemplazado.
 
-## Ramas y CI (ADR-0009)
-- El trabajo sale de `staging` y vuelve a `staging`. Los PRs de trabajo apuntan a `staging`, **nunca a `main`**.
-- `main` es producción: solo recibe el PR de release `staging` → `main`. Es lo único que corre GitHub Actions (cuesta dinero).
-- Por eso los tests y Pint **se corren en local (Docker) antes de cada push**; el CI no es la red de seguridad del día a día.
+## Ramas, CI y deploy (ADR-0009, ADR-0013)
+- **Todo sale de `develop` y vuelve a `develop`.** Los PRs de trabajo apuntan a `develop`, **nunca a `staging` ni a `main`**.
+- `staging` solo recibe `develop`. Cada push a `staging` despliega a staging, sin tests.
+- `main` solo recibe el PR de release `staging` → `main`. Es lo único que corre los tests en GitHub Actions (cuesta dinero); el CI falla si el PR viene de otra rama.
+- Producción se publica con un **tag `vX.Y.Z` sobre `main`**, después del merge. El merge no publica. Los agentes no crean ni suben tags `v*` sin que el usuario lo pida.
+- Los tests y Pint **se corren en local (Docker) antes de cada push**; el CI no es la red de seguridad del día a día.
+- Procedimiento completo, rollback y configuración: `docs/deploy.md`.
 
 ## Al terminar cada sesión
 1. Agrega una entrada al **final** de `docs/journal.md` (fecha, qué se hizo, decisiones, pendientes, problemas).

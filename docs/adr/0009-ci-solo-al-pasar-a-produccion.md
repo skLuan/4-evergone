@@ -1,6 +1,6 @@
 # ADR-0009: CI solo al pasar a producción; pruebas locales primero
 
-- **Estado:** Aceptado
+- **Estado:** Aceptado; el flujo de ramas y el disparador de producción los reemplaza ADR-0013 (el trabajo sale de `develop`; se publica con un tag `v*`)
 - **Fecha:** 2026-12-17
 - **Decide:** Lamb
 
