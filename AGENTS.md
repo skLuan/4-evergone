@@ -37,6 +37,7 @@ Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, un
 | Ruta | Qué hay |
 |---|---|
 | `app/Models/Page.php` | Página: `slug`, `status`, `blocks` (JSON), campos SEO |
+| `app/Policies/` | Qué puede hacer cada rol (admin / designer) |
 | `app/Filament/Blocks/` | Un archivo por tipo de bloque + `BlockRegistry` + `BlockFields` (encabezado, fondo e imagen comunes) |
 | `app/Support/HtmlSanitizer.php` | Saneador del bloque HTML con config propia (ADR-0011) |
 | `app/Models/Media.php`, `app/Filament/Resources/Media/` | Biblioteca de medios; variantes WebP en `app/Jobs/GenerateMediaVariants.php`; `<x-media :id>` (ADR-0012) |
@@ -59,6 +60,7 @@ Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, un
 3. **Títulos sin la marca repetida:** usa `Page::documentTitle()`.
 4. **Audiencia B2B** (juntas de HOA, property managers, CAMs, facilities) y foco geográfico **West Palm Beach / Palm Beach County**. No agregar ciudades de Broward.
 5. **Contenido en base de datos, código en Git.** Nunca escribas migraciones o deploys que sobrescriban contenido existente. Los seeders usan `firstOrCreate`.
+   En el panel, guardar una página nunca cambia el sitio público: usa `Page::saveContent()` y `Page::publish()`, no `update()` (ADR-0014).
 6. **Leads primero a la base**, después email/FieldRoutes por cola (ADR-0004). Nunca llamar APIs externas dentro del request del formulario.
 7. **Bloques nuevos:** clase en `app/Filament/Blocks/` con `TYPE` y `make()`, vista en `resources/views/blocks/`, registro en `BlockRegistry::BLOCKS` y un test que lo renderice.
 8. **Clases para diseñadores:** si agregas o cambias una clase `fe-*`, actualiza `docs/designers/brief.md` en el mismo commit.

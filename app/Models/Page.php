@@ -3,19 +3,30 @@
 namespace App\Models;
 
 use App\Enums\PageStatus;
+use App\Enums\PageVersionEvent;
+use App\Filament\Blocks\HtmlBlock;
+use App\Support\HtmlSanitizer;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Página del sitio público. El cuerpo es una lista ordenada de bloques
  * `{ type, data }` (ADR-0002). Header y footer vienen del tema.
  *
+ * Las columnas de contenido son lo que ve el público cuando la página está publicada.
+ * Editar una página publicada guarda los cambios en `draft` hasta que un admin los
+ * publica (ADR-0014). Desde el panel, usar saveContent() y publish(), no update().
+ *
  * @property string $title
  * @property string $slug
  * @property PageStatus $status
  * @property array<int, array{type: string, data: array<string, mixed>}>|null $blocks
+ * @property array<string, mixed>|null $draft
  */
 #[Fillable([
     'title',
@@ -36,20 +47,86 @@ class Page extends Model
 
     public const HOME_SLUG = 'home';
 
+    /** Lo que se edita, se versiona y se publica. */
+    public const CONTENT = [
+        'title', 'slug', 'blocks', 'meta_title', 'meta_description',
+        'og_image', 'canonical_url', 'noindex', 'schema_type',
+    ];
+
+    protected $attributes = [
+        'status' => 'draft',
+        'noindex' => false,
+    ];
+
+    private PageVersionEvent $versionEvent = PageVersionEvent::Saved;
+
     protected function casts(): array
     {
         return [
             'status' => PageStatus::class,
             'blocks' => 'array',
+            'draft' => 'array',
             'noindex' => 'boolean',
             'published_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Páginas anteriores a page_versions (o sembradas): guarda el original antes del primer cambio.
+        static::updating(function (Page $page): void {
+            if ($page->versions()->exists()) {
+                return;
+            }
+
+            $original = (new static)->setRawAttributes($page->getRawOriginal());
+
+            $page->recordVersion(PageVersionEvent::Baseline, $original->workingContent(), [
+                'user_id' => null,
+                'created_at' => $original->updated_at,
+            ]);
+        });
+
+        static::saved(function (Page $page): void {
+            $event = $page->versionEvent;
+            $page->versionEvent = PageVersionEvent::Saved;
+
+            if ($page->wasRecentlyCreated && $page->isPublished() && ! $page->versions()->exists()) {
+                $event = PageVersionEvent::Published;
+            }
+
+            $content = $page->workingContent();
+            $latest = $page->versions()->latest('id')->first();
+
+            // Guardar sin cambios no llena el historial.
+            if ($event === PageVersionEvent::Saved && $latest && self::sameContent($latest->content(), $content)) {
+                return;
+            }
+
+            $page->recordVersion($event, $content);
+        });
+    }
+
+    /** @return HasMany<PageVersion, $this> */
+    public function versions(): HasMany
+    {
+        return $this->hasMany(PageVersion::class);
     }
 
     /** @param Builder<Page> $query */
     public function scopePublished(Builder $query): void
     {
         $query->where('status', PageStatus::Published->value);
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === PageStatus::Published;
+    }
+
+    public function hasUnpublishedChanges(): bool
+    {
+        return $this->draft !== null;
     }
 
     public function isHome(): bool
@@ -71,5 +148,143 @@ class Page extends Model
         }
 
         return $this->title.' | '.config('site.name');
+    }
+
+    /**
+     * Contenido más reciente: el borrador pendiente si existe; si no, las columnas.
+     *
+     * @return array<string, mixed>
+     */
+    public function workingContent(): array
+    {
+        return [...$this->only(self::CONTENT), ...($this->draft ?? [])];
+    }
+
+    /** Copia sin guardar con el contenido indicado (por defecto, el más reciente). Para la preview. */
+    public function previewCopy(?PageVersion $version = null): self
+    {
+        $copy = $this->replicate(['draft']);
+        $copy->fill($version?->content() ?? $this->workingContent());
+
+        return $copy;
+    }
+
+    /**
+     * Guarda una edición. Si la página está publicada, el público no ve nada hasta publish().
+     *
+     * @param  array<string, mixed>  $content
+     */
+    public function saveContent(array $content, PageVersionEvent $event = PageVersionEvent::Saved): void
+    {
+        $content = [...$this->workingContent(), ...Arr::only($content, self::CONTENT)];
+
+        if ($this->isPublished()) {
+            $hasChanges = ! self::sameContent($content, $this->only(self::CONTENT));
+            $this->forceFill(['draft' => $hasChanges ? $content : null]);
+        } else {
+            $this->fill($content);
+        }
+
+        $this->persist($event);
+    }
+
+    /** Pone en línea el contenido más reciente. La autorización la hace PagePolicy::publish(). */
+    public function publish(): void
+    {
+        $this->fill($this->workingContent());
+        $this->forceFill([
+            'draft' => null,
+            'status' => PageStatus::Published,
+            'published_at' => $this->published_at ?? now(),
+        ]);
+
+        $this->persist(PageVersionEvent::Published);
+    }
+
+    /** Saca la página del aire y conserva los cambios pendientes. */
+    public function unpublish(): void
+    {
+        $this->fill($this->withFreeSlug($this->workingContent()));
+        $this->forceFill(['draft' => null, 'status' => PageStatus::Draft]);
+
+        $this->persist(PageVersionEvent::Unpublished);
+    }
+
+    public function discardChanges(): void
+    {
+        $this->forceFill(['draft' => null]);
+
+        $this->persist(PageVersionEvent::Discarded);
+    }
+
+    /** Trae una versión como contenido actual. Si la página está publicada, queda como cambio pendiente. */
+    public function restoreVersion(PageVersion $version): void
+    {
+        $this->saveContent($this->withFreeSlug($version->content()), PageVersionEvent::Restored);
+    }
+
+    private function persist(PageVersionEvent $event): void
+    {
+        $this->versionEvent = $event;
+
+        DB::transaction(fn () => $this->save());
+    }
+
+    /**
+     * @param  array<string, mixed>  $content
+     * @param  array<string, mixed>  $attributes
+     */
+    private function recordVersion(PageVersionEvent $event, array $content, array $attributes = []): void
+    {
+        $this->versions()->create([
+            'user_id' => auth()->id(),
+            'event' => $event,
+            'blocks' => $content['blocks'],
+            'meta' => Arr::except($content, 'blocks'),
+            ...$attributes,
+        ]);
+    }
+
+    /**
+     * Si otra página ya ocupa el slug, conserva el actual.
+     *
+     * @param  array<string, mixed>  $content
+     * @return array<string, mixed>
+     */
+    private function withFreeSlug(array $content): array
+    {
+        $taken = self::query()->whereKeyNot($this->getKey())->where('slug', $content['slug'])->exists();
+
+        return $taken ? [...$content, 'slug' => $this->slug] : $content;
+    }
+
+    /**
+     * @param  array<string, mixed>  $a
+     * @param  array<string, mixed>  $b
+     */
+    private static function sameContent(array $a, array $b): bool
+    {
+        return self::normalize($a) === self::normalize($b);
+    }
+
+    /**
+     * Evita ver cambios donde no los hay: MySQL reordena las claves JSON, el formulario agrega
+     * campos vacíos y el saneador reescribe entidades del HTML (`+` → `&#43;`) al guardar.
+     *
+     * @param  array<string, mixed>  $content
+     * @return array<string, mixed>
+     */
+    private static function normalize(array $content): array
+    {
+        foreach ($content['blocks'] ?? [] as $index => $block) {
+            if (($block['type'] ?? null) === HtmlBlock::TYPE) {
+                $content['blocks'][$index]['data']['html'] = app(HtmlSanitizer::class)->sanitize($block['data']['html'] ?? null);
+            }
+        }
+
+        return Arr::sortRecursive(array_filter(
+            Arr::dot($content),
+            fn (mixed $value): bool => ! in_array($value, [null, '', []], true),
+        ));
     }
 }

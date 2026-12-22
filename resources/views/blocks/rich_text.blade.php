@@ -3,7 +3,7 @@
         @if (filled($data['heading'] ?? null))
             <h2>{{ $data['heading'] }}</h2>
         @endif
-        {{-- RichEditor de Filament guarda HTML limitado a su barra de herramientas. --}}
-        {!! \Filament\Forms\Components\RichEditor\RichContentRenderer::make($data['body'] ?? '')->toHtml() !!}
+        {{-- El saneador de Filament permite `style`; el nuestro no (ADR-0011). --}}
+        {!! app(\App\Support\HtmlSanitizer::class)->sanitize(\Filament\Forms\Components\RichEditor\RichContentRenderer::make($data['body'] ?? '')->toHtml()) !!}
     </div>
 </section>

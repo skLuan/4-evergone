@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PagePreviewController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -11,6 +12,13 @@ use Illuminate\Support\Facades\Route;
 
 // Squarespace servía la home en /home (ADR-0006). WP-05 mueve esto a la tabla redirects.
 Route::permanentRedirect('/home', '/');
+
+// Vista previa de borradores (WP-04). La URL firmada caduca y se puede compartir sin cuenta;
+// /open exige sesión del panel y crea una nueva en cada clic. Firma relativa: no depende del host.
+Route::get('/preview/pages/{page}', [PagePreviewController::class, 'show'])
+    ->middleware('signed:relative')
+    ->name('pages.preview');
+Route::get('/preview/pages/{page}/open', [PagePreviewController::class, 'open'])->name('pages.preview.open');
 
 // Guía de estilos de la librería fe-* (ADR-0010). Nunca en producción.
 Route::get('/_styleguide', function () {

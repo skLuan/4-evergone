@@ -193,3 +193,46 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 
 ### Prompt de continuación
 > Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md`, `docs/plans/roadmap.md` y `docs/deploy.md`. Las ramas salen de `develop` y vuelven a `develop` (ADR-0013). WP-04 está en curso en la rama `claude/wp-04-admin`. Para seguir con WP-08 hace falta el hosting de staging: configura GitHub y Hostinger según la guía, programa la cola en `routes/console.php`, enciende `STAGING_DEPLOY_ENABLED`, haz el primer deploy a staging, prueba un rollback y corrige la guía con lo que Hostinger haga distinto.
+
+---
+
+## 2026-12-22 · WP-04 Roles, publicación, versiones y preview (Claude Code, desktop, rama `claude/wp-04-admin`)
+
+### Revisión previa
+- `staging` = PR #3 (WP-02 + WP-03 de la rama `claude/plan-adr-f644b0`), con 68 tests y Pint en verde. `develop` (local) tiene el mismo contenido.
+- **WP-02 se hizo dos veces.** Otra sesión lo repitió el 20 dic en `claude/continuemos-con-el-plan-1a09f8` (commit `18fc249`, solo local, nunca se subió) porque ese worktree salió de una base sin el PR #3. Vale el de `staging`; esa rama se puede borrar. Lección: `git fetch` y `gh pr list` antes de elegir el WP.
+
+### Qué se hizo
+- **ADR-0014 (Propuesto):** guardar nunca cambia el sitio público. Editar una página publicada deja los cambios en `pages.draft` hasta que un admin publica. El plan original ("designer guarda `draft`") habría sacado la página del aire en cada edición.
+- **Policies** (`app/Policies`): designer ve, crea y edita páginas e imágenes; publicar, despublicar, borrar y gestionar usuarios es de admin. El designer tampoco **reemplaza** el archivo de una imagen, porque cambiaría páginas ya publicadas; sí edita el alt.
+- **Usuarios** (`/admin/users`, solo admin): sin contraseña escrita se envía una invitación por correo para elegirla. Si el correo falla, el usuario queda creado y se avisa en pantalla. "Forgot password?" activado en el login. Nadie cambia su propio rol ni se borra.
+- **Editor:** *Preview*, *Publish*, *Discard changes*, *Unpublish*; subtítulo con el estado; etiqueta y filtro "Unpublished changes" en la lista. Se quitó la pestaña *Publishing*.
+- **Historial** (`page_versions`): autor, evento, preview y restaurar. Las páginas anteriores a la tabla guardan su original antes del primer cambio.
+- **Preview:** `/preview/pages/{page}` firmada, 30 min, `noindex` y sin caché; se puede compartir con el cliente sin cuenta.
+
+### Problemas encontrados y corregidos
+- Home y otras páginas sembradas **no se podían guardar en el admin**: su meta title supera el máximo de 70. Ahora el máximo es 120 y la ayuda avisa que Google muestra unos 60.
+- Las URLs de botones de los bloques aceptaban `javascript:`. Ahora se validan (`BlockFields::url()`).
+- `rich_text` permitía `style` (pendiente de WP-03): ahora pasa por `App\Support\HtmlSanitizer`.
+
+### Verificado
+- **91 tests** en verde y Pint OK; `PagePublishingTest` también contra un MySQL 8.4 desechable.
+- En navegador, con base SQLite aparte: un designer edita About y guarda, `/about` no cambia, la preview sí; el admin publica y `/about` cambia. Sin errores de consola.
+- **No verificado:** el correo de invitación recibido en una bandeja real (solo tests); restaurar desde el navegador (solo tests).
+
+### Notas de entorno
+- Migración nueva: ya aplicada en la base de desarrollo de esta laptop; en otra, correr `docker compose exec app php artisan migrate`.
+- Correr partes de la suite en paralelo necesita un `TEST_TOKEN` distinto por proceso: `Storage::fake` comparte carpeta y un proceso borra las imágenes del otro.
+- En Git Bash, `-e DB_DATABASE=/tmp/x` se convierte en ruta de Windows: usar `MSYS_NO_PATHCONV=1`.
+
+### Merge a `develop`
+- WP-04 y WP-08 crearon cada uno un ADR-0013. El de WP-08 (producción por tag) conserva el número; el de WP-04 pasa a **ADR-0014**. El mensaje del commit de WP-04 puede citar el número viejo.
+
+### Pendientes
+- Aceptar o cambiar ADR-0008 y 0010 a 0012 y 0014 (Lamb).
+- Un solo borrador por página: si dos personas editan a la vez, gana la última que guarda (la otra queda en el historial).
+- WP-08: `APP_URL` y proxy HTTPS bien configurados en Hostinger; el enlace de invitación usa firma absoluta.
+- Siguen: Lighthouse, logo SVG, aviso de `guzzlehttp/guzzle`, PR #2 de Dependabot.
+
+### Prompt de continuación
+> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Haz `git fetch` y `gh pr list`; lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-04 ya está en `develop`: las ramas salen de ahí y vuelven ahí (ADR-0013). Sigue con **WP-05** (`docs/plans/wp-05-seo.md`, ADR-0006). Ojo: el contenido de una página publicada se edita con `Page::saveContent()` y se publica con `publish()` (ADR-0014); si cambia el slug al publicar, WP-05 debería crear la redirección 301 desde `Page::publish()`.

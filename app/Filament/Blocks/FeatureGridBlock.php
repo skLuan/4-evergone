@@ -30,7 +30,7 @@ class FeatureGridBlock
                         TagsInput::make('bullets')->placeholder('Add a bullet and press Enter'),
                         Grid::make(2)->schema([
                             TextInput::make('link_label')->maxLength(60),
-                            TextInput::make('link_url')->placeholder('/lawn-service'),
+                            BlockFields::url('link_url')->placeholder('/lawn-service'),
                         ]),
                     ])
                     ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)

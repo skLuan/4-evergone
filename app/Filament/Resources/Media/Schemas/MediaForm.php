@@ -28,7 +28,9 @@ class MediaForm
                             ->maxSize(8192)
                             ->storeFileNamesIn('filename')
                             ->imageEditor()
-                            ->required()
+                            // Reemplazar el archivo cambia páginas ya publicadas: solo admin (MediaPolicy).
+                            ->disabled(fn (string $operation): bool => self::isFileLocked($operation))
+                            ->required(fn (string $operation): bool => ! self::isFileLocked($operation))
                             ->helperText('JPG, PNG or WebP up to 8 MB. Upload the largest version you have: smaller WebP copies are made automatically.'),
                         TextInput::make('alt')
                             ->label('Alt text')
@@ -40,5 +42,10 @@ class MediaForm
                             ->maxLength(255),
                     ]),
             ]);
+    }
+
+    private static function isFileLocked(string $operation): bool
+    {
+        return $operation === 'edit' && ! auth()->user()->isAdmin();
     }
 }

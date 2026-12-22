@@ -27,6 +27,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->passwordReset()
             ->brandName('4-Evergone')
             ->colors([
                 'primary' => Color::hex('#1a4a2e'),

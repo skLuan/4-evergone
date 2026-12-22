@@ -43,6 +43,15 @@ class BlockFields
             ->helperText('Upload images first in the Media library.');
     }
 
+    /** Destino de un botón o enlace. Rechaza esquemas que ejecutan código, como `javascript:`. */
+    public static function url(string $name): TextInput
+    {
+        return TextInput::make($name)
+            ->maxLength(500)
+            ->regex('~^(/(?!/)|#|https?://|mailto:|tel:)\S*$~i')
+            ->validationMessages(['regex' => 'Use a page path like /contact, a full https:// address, or a mailto: or tel: link.']);
+    }
+
     /** Clases de la <section> según el fondo elegido. */
     public static function sectionClass(array $data, string $extra = ''): string
     {

@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** Roles del panel (ADR-0003). Permisos detallados: WP-04. */
+/** Roles del panel (ADR-0003). Permisos: app/Policies. */
 enum UserRole: string
 {
     case Admin = 'admin';
@@ -14,5 +14,13 @@ enum UserRole: string
             self::Admin => 'Admin',
             self::Designer => 'Designer',
         };
+    }
+
+    /** @return array<string, string> */
+    public static function options(): array
+    {
+        return collect(self::cases())
+            ->mapWithKeys(fn (self $role) => [$role->value => $role->label()])
+            ->all();
     }
 }
