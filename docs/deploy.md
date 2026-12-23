@@ -213,11 +213,7 @@ El código va **fuera** de `public_html`; lo que sirve el dominio son enlaces a 
 
 #### Staging provisional en `luane.online`
 
-> ⚠️ **Antes del primer deploy hay que cambiar el repo `PersonalLaravelWepPage`.** En `luane.online`, `public_html` es un enlace al `public/` de esa app, así que nuestra carpeta queda dentro de ella. Su workflow sube con `rsync --delete` y **borraría `public/4-evergone` en su siguiente deploy**. Se evita agregando a su `rsync`:
->
-> ```
-> --exclude='/public/4-evergone/' \
-> ```
+> ⚠️ **Antes del primer deploy hay que mergear [skLuan/PersonalLaravelWepPage#17](https://github.com/skLuan/PersonalLaravelWepPage/pull/17).** En `luane.online`, `public_html` es un enlace al `public/` de esa app, así que nuestra carpeta queda dentro de ella. Su workflow sube con `rsync --delete` y **borraría `public/4-evergone` en su siguiente deploy**. Ese PR agrega `4-evergone` a `HOSTED_SITES`, la lista de carpetas que su deploy no toca. Para que proteja, el PR tiene que estar en `main` de ese repo.
 >
 > Si ya pasó, volver a correr nuestro `Deploy` recrea los enlaces. El código, la base y los medios no se pierden: están fuera de esa carpeta.
 

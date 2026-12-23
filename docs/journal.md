@@ -299,4 +299,4 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 - Nada se ha ejecutado contra el servidor real. Tampoco el cron ni `queue:work` en segundo plano en Hostinger.
 
 ### Prompt de continuación
-> Usa el prompt de WP-08 en `docs/plans/next-session.md`. Antes del primer deploy: `--exclude='/public/4-evergone/'` en el `rsync` de `PersonalLaravelWepPage` y confirmar que GitHub llega al SSH de Hostinger.
+> Usa el prompt de WP-08 en `docs/plans/next-session.md`. Antes del primer deploy: mergear skLuan/PersonalLaravelWepPage#17 (agrega `4-evergone` a `HOSTED_SITES`, para que el deploy de `luane.online` no borre la carpeta) y confirmar que GitHub llega al SSH de Hostinger.
