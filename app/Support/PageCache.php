@@ -33,6 +33,8 @@ class PageCache
             Cache::get(self::GENERATION, '0'),
             request()->getSchemeAndHttpHost(),
             $slug,
+            // Apagar el JS de las secciones (ADR-0015) tiene efecto sin esperar a limpiar la caché.
+            config('sections.js_enabled') ? 'js' : 'no-js',
         ]));
 
         return Cache::remember($key, now()->addDay(), $render);

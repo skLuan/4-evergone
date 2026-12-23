@@ -3,6 +3,7 @@
 - **Estado:** Propuesto
 - **Fecha:** 2026-12-17
 - **Decide:** Lamb
+- **Cambiado por ADR-0015:** el bloque `html` sí puede traer su propio JS. El JS del tema sigue sin framework.
 
 ## Contexto
 

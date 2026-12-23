@@ -3,6 +3,7 @@
 - **Estado:** Propuesto · implementado en WP-03 (`app/Support/HtmlSanitizer.php`)
 - **Fecha:** 2026-12-17
 - **Decide:** Lamb
+- **Cambiado por ADR-0015:** el bloque `html` permite más etiquetas y se limpia al mostrarlo, no al guardar. `rich_text` sigue igual.
 
 ## Contexto
 

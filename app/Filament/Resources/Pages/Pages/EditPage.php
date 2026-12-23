@@ -2,14 +2,19 @@
 
 namespace App\Filament\Resources\Pages\Pages;
 
+use App\Filament\Components\PageEditor;
 use App\Filament\Resources\Pages\PageResource;
 use App\Models\Page;
+use App\Support\ScriptReview;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\Checkbox;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Support\Enums\Width;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -19,7 +24,12 @@ use Illuminate\Database\Eloquent\Model;
  */
 class EditPage extends EditRecord
 {
+    use HasEditorBar;
+
     protected static string $resource = PageResource::class;
+
+    /** Espacio para ver el código y el preview lado a lado (ADR-0019). */
+    protected Width|string|null $maxContentWidth = Width::Full;
 
     public function getSubheading(): string|Htmlable|null
     {
@@ -33,6 +43,8 @@ class EditPage extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            ...PageEditor::panelActions(),
+
             Action::make('preview')
                 ->color('gray')
                 ->icon('heroicon-o-eye')
@@ -40,10 +52,22 @@ class EditPage extends EditRecord
                 ->url(fn (Page $record): string => route('pages.preview.open', $record))
                 ->openUrlInNewTab(),
 
+            $this->getSaveFormAction()->color('gray'),
+
             Action::make('publish')
                 ->label(fn (Page $record): string => $record->isPublished() ? 'Publish changes' : 'Publish')
                 ->icon('heroicon-o-rocket-launch')
                 ->authorize('publish')
+                // El JS corre en el dominio del sitio: un admin lo lee antes de publicarlo (ADR-0015).
+                ->modalHidden(fn (): bool => $this->pendingScripts() === [])
+                ->modalHeading('Review the scripts before publishing')
+                ->modalDescription('This code is new or has changed, and it will run for every visitor. If you don’t recognize something, ask before publishing.')
+                ->modalWidth(Width::ThreeExtraLarge)
+                ->modalSubmitActionLabel('Publish')
+                ->modalContent(fn (): View => view('filament.script-review', ['scripts' => $this->pendingScripts()]))
+                ->schema(fn (): array => $this->pendingScripts() === [] ? [] : [
+                    Checkbox::make('reviewed')->label('I reviewed these scripts')->accepted(),
+                ])
                 // Guarda antes de publicar: valida el formulario y no deja fuera lo último que se escribió.
                 ->action(function (Page $record): void {
                     $this->save(shouldRedirect: false, shouldSendSavedNotification: false);
@@ -78,6 +102,18 @@ class EditPage extends EditRecord
                 DeleteAction::make(),
             ]),
         ];
+    }
+
+    /**
+     * Scripts del formulario, con lo que aún no se guarda, que no están ya en línea.
+     *
+     * @return list<array{label: string, js: string, unusual: list<string>}>
+     */
+    private function pendingScripts(): array
+    {
+        $page = $this->getRecord();
+
+        return ScriptReview::pending($this->form->getRawState()['blocks'] ?? [], $page->isPublished() ? $page->blocks : []);
     }
 
     /** Edita lo más reciente: el borrador pendiente si lo hay. */

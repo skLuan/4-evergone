@@ -2,10 +2,13 @@
 
 namespace App\Filament\Blocks;
 
+use App\Filament\Components\SectionCodeEditor;
 use App\Models\Media;
+use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 
 /** Campos que repiten varios bloques: encabezado de sección, fondo e imagen. */
 class BlockFields
@@ -50,6 +53,21 @@ class BlockFields
             ->maxLength(500)
             ->regex('~^(/(?!/)|#|https?://|mailto:|tel:)\S*$~i')
             ->validationMessages(['regex' => 'Use a page path like /contact, a full https:// address, or a mailto: or tel: link.']);
+    }
+
+    /** Código de una sección y su apagado (ADR-0015). @return list<\Filament\Forms\Components\Field> */
+    public static function code(bool|Closure $required = true): array
+    {
+        return [
+            SectionCodeEditor::make('html')
+                ->label('Code')
+                ->required($required)
+                ->rule('max:300000')
+                ->helperText('Paste everything together: <style>, HTML and <script>. Use the fe-* classes from the designers brief first. The CSS only affects this section; write "selector" for the section itself. In the script, "section" is the section element.'),
+            Toggle::make('js_off')
+                ->label('Turn off this section’s script')
+                ->helperText('The content stays visible. Use it if the script causes problems.'),
+        ];
     }
 
     /** Clases de la <section> según el fondo elegido. */

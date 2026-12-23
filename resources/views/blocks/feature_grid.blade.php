@@ -1,7 +1,7 @@
 <section class="{{ \App\Filament\Blocks\BlockFields::sectionClass($data) }}">
     <div class="fe-container">
         @include('blocks.partials.heading')
-        <div class="fe-grid-{{ in_array((int) ($data['columns'] ?? 3), [2, 3, 4], true) ? (int) $data['columns'] : 3 }}">
+        <div class="fe-grid-{{ in_array((int) ($data['columns'] ?? 3), [2, 3, 4], true) ? (int) ($data['columns'] ?? 3) : 3 }}">
             @foreach ($data['items'] ?? [] as $item)
                 <article class="fe-card flex flex-col">
                     <h3>{{ $item['title'] ?? '' }}</h3>

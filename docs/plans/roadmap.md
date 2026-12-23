@@ -2,7 +2,7 @@
 
 **Go-live:** viernes 30 de enero de 2027 · **Límite duro:** el plan de Squarespace se renueva el 9 de febrero de 2027.
 
-El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesión de Claude Code (o de un día de trabajo). Cada WP tiene su archivo en `docs/plans/wp-XX-*.md` con alcance, archivos a tocar y criterios de aceptación. **Orden recomendado = orden de la tabla.** Actualiza la columna *Estado* al cerrar cada sesión.
+El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesión de Claude Code (o de un día de trabajo). Cada WP tiene su archivo en `docs/plans/wp-XX-*.md` con alcance, archivos a tocar y criterios de aceptación. **Orden recomendado = orden de la tabla, salvo WP-13 (hecho) y WP-17, que van primero** (Lamb, 22 dic): después staging (WP-08), y los diseñadores rehacen las páginas mientras siguen WP-05 y WP-06. Actualiza la columna *Estado* al cerrar cada sesión.
 
 | WP | Paquete | Depende de | Fecha objetivo | Estado |
 |---|---|---|---|---|
@@ -19,6 +19,11 @@ El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesi
 | 10 | QA en staging + aprobación del cliente | 05–09 | 23 ene | ⬜ |
 | 11 | Go-live: producción en Hostinger del cliente + cutover DNS | 10 | 30 ene | ⬜ |
 | 12 | Post-lanzamiento + cancelar plan de Squarespace (no el dominio) | 11 | antes del 9 feb | ⬜ |
+| 13 | Un solo editor con CSS y JS, y preview por sección | 04 + ADR-0015 y 0019 | 22 dic | ✅ En `develop` (23 dic) |
+| 14 | Secciones guardadas con versiones | 13 + ADR-0017 | por definir | ⬜ |
+| 15 | Sistema de diseño en el panel: 15a a la vista, 15b editable (15b puede ir después del go-live) | 04 + ADR-0016 | por definir | ⬜ |
+| 16 | Header y footer editables desde el panel | 13, 17 + ADR-0018 | por definir | ⬜ |
+| 17 | **Siguiente.** Datos del negocio y etiquetas (antes de que entren los diseñadores) | 13 + ADR-0020 | por definir | ⬜ |
 
 ## Pendientes del cliente (bloquean trabajo)
 - [ ] OK para avanzar y comprar el hosting a su nombre (WP-08, WP-11).
@@ -29,6 +34,7 @@ El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesi
 
 ## Decisiones abiertas (ADR en estado Propuesto)
 - ADR-0008 `vendor/` en volumen de Docker · ADR-0010 front-end sin framework JS · ADR-0011 saneamiento con `symfony/html-sanitizer` · ADR-0012 biblioteca de medios propia · ADR-0014 cambios pendientes en páginas publicadas. Todas ya están implementadas; falta que Lamb las acepte o las cambie.
+- ADR-0015 a ADR-0021: **aceptados** por Lamb el 22 dic. 0015, 0019 y 0021 están implementados (WP-13).
 - **Visibilidad del repo:** en GitHub está **público**, aunque WP-01 lo planeaba privado. Público: Actions con runners estándar no gasta minutos y las reglas de rama son gratis, pero cualquiera lee el código y los docs. Privado: se pagan minutos y los rulesets/environments dependen del plan de GitHub. Decide Lamb.
 
 ## Gestión

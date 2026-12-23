@@ -194,4 +194,14 @@ class SeoTest extends TestCase
         $page->delete();
         $this->get('/about')->assertNotFound();
     }
+
+    public function test_hidden_fields_of_an_html_hero_are_not_used_for_seo(): void
+    {
+        $hero = ['heading' => 'Old', 'subheading' => 'Old text'];
+        $page = new Page(['title' => 'T', 'slug' => 't', 'blocks' => [['type' => 'hero', 'data' => $hero]]]);
+        $this->assertSame('Old text', $page->metaDescription());
+
+        $page->blocks = [['type' => 'hero', 'data' => [...$hero, 'format' => 'html', 'html' => '<h1>New</h1>']]];
+        $this->assertNull($page->metaDescription());
+    }
 }

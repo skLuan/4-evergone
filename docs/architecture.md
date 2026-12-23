@@ -86,6 +86,7 @@ Formato de `pages.blocks`:
 ```json
 [
   { "type": "hero", "data": { "eyebrow": "...", "heading": "...", "subheading": "...", "cta_label": "...", "cta_url": "/contact" } },
+  { "type": "hero", "data": { "format": "html", "html": "<section>...<h1>...</h1></section>" } },
   { "type": "html", "data": { "html": "<section class=\"fe-section\">...</section>" } }
 ]
 ```
@@ -107,11 +108,11 @@ Formato de `pages.blocks`:
 |---|---|---|
 | CMS propio sobre Filament | Un panel, sin licencias, control total | Construir SEO, versiones y preview |
 | Contenido en DB | Deploys sin conflictos con ediciones | Historial depende de `page_versions` y backups, no de Git |
-| HTML libre para diseñadores | Independencia y velocidad de migración | Mantener librería de clases + saneamiento |
+| HTML, CSS y JS libres por sección | Independencia y velocidad de migración | Mantener librería de clases, preview aislado y revisión al publicar |
 | Hosting compartido | Barato, ya conocido | Cola por cron; sin workers persistentes |
 
 ## 7. Qué revisar cuando crezca
 - Más de ~1 000 leads/mes o integraciones adicionales → plan Cloud/VPS con worker permanente.
 - Blog o páginas de ubicación en volumen → modelos propios (`Location`, `Post`) en vez de `Page`.
 - Pipeline Figma → deploy → generador de bloques con el mismo formato JSON.
-- Si los diseñadores necesitan JS → bloques específicos revisados por desarrollo, nunca scripts en el bloque HTML.
+- El JS de una sección (ADR-0015) que se repita → patrón interactivo del sistema de diseño (ADR-0016).

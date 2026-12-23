@@ -39,7 +39,10 @@ Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, un
 | `app/Models/Page.php` | Página: `slug`, `status`, `blocks` (JSON), campos SEO |
 | `app/Policies/` | Qué puede hacer cada rol (admin / designer) |
 | `app/Filament/Blocks/` | Un archivo por tipo de bloque + `BlockRegistry` + `BlockFields` (encabezado, fondo e imagen comunes) |
-| `app/Support/HtmlSanitizer.php` | Saneador del bloque HTML con config propia (ADR-0011) |
+| `app/Support/HtmlSanitizer.php` | Saneador de `rich_text` y del HTML de las secciones (ADR-0011) |
+| `app/Support/SectionCode.php`, `SectionCss.php`, `ScriptReview.php` | Bloque HTML: separa y limpia CSS/HTML/JS, aísla el CSS, revisión del JS al publicar (ADR-0015) |
+| `app/Filament/Components/`, `resources/js/admin/`, `resources/css/admin.css` | Editor de páginas del panel: barra fija y paneles SEO/Layers (`PageEditor`, ADR-0021), editor de código y preview por sección (ADR-0019) |
+| `config/sections.php` | Apagado del JS de secciones y librerías permitidas (GSAP) |
 | `app/Models/Media.php`, `app/Filament/Resources/Media/` | Biblioteca de medios; variantes WebP en `app/Jobs/GenerateMediaVariants.php`; `<x-media :id>` (ADR-0012) |
 | `app/Filament/Resources/Pages/` | Recurso de Filament (formulario en `Schemas/PageForm.php`, tabla en `Tables/PagesTable.php`) |
 | `app/Http/Controllers/PageController.php` | Renderiza páginas publicadas |
@@ -55,18 +58,21 @@ Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, un
 | `config/site.php` | Teléfono, dirección, horario, navegación, footer, redes |
 | `database/seeders/PageSeeder.php` | Páginas mínimas (borrador parafraseado de producción) |
 | `docs/designers/brief.md` | Reglas del bloque HTML para diseñadores y sus agentes (contrato de `fe-*`, lo vigila `DesignerBriefTest`) |
+| `docs/designers/sections/` | Secciones reales en formato del brief, listas para pegar (las valida `DesignerSectionsTest`) |
 | `resources/views/styleguide.blade.php` | `/_styleguide`: todas las clases `fe-*` renderizadas (404 en producción) |
 | `resources/js/app.js` | JS público nativo: menú móvil y dropdown (ADR-0010, sin Alpine) |
 
 ## Reglas del proyecto (no negociables)
 1. **Teléfono oficial:** `(954) 514-7295` / `tel:+19545147295`. Siempre desde `config('site.phone')`, nunca escrito a mano en vistas.
-2. **Una sola `<h1>` por página.** La pone el bloque `hero`; si la página no tiene hero, la pone `pages/show.blade.php` con el título. Ningún otro bloque emite `<h1>`.
+2. **Una sola `<h1>` por página.** La pone el bloque `hero` (de sus campos o de su código HTML, ADR-0021); si la página no tiene hero, la pone `pages/show.blade.php` con el título. Ningún otro bloque emite `<h1>`.
 3. **Títulos sin la marca repetida:** usa `Page::documentTitle()`.
 4. **Audiencia B2B** (juntas de HOA, property managers, CAMs, facilities) y foco geográfico **West Palm Beach / Palm Beach County**. No agregar ciudades de Broward.
 5. **Contenido en base de datos, código en Git.** Nunca escribas migraciones o deploys que sobrescriban contenido existente. Los seeders usan `firstOrCreate`.
    En el panel, guardar una página nunca cambia el sitio público: usa `Page::saveContent()` y `Page::publish()`, no `update()` (ADR-0014).
 6. **Leads primero a la base**, después email/FieldRoutes por cola (ADR-0004). Nunca llamar APIs externas dentro del request del formulario.
 7. **Bloques nuevos:** clase en `app/Filament/Blocks/` con `TYPE` y `make()`, vista en `resources/views/blocks/`, registro en `BlockRegistry::BLOCKS` y un test que lo renderice.
+   Su vista tiene que dibujarse también con datos vacíos: el preview la usa mientras se escribe.
+   El código de los bloques `html` y `hero` se guarda como se pegó: solo se imprime a través de `SectionCode`. El JS de un borrador nunca corre en el dominio del panel (iframe o CSP `sandbox` **sin** `allow-same-origin`).
 8. **Clases para diseñadores:** si agregas o cambias una clase `fe-*`, actualiza `docs/designers/brief.md` en el mismo commit.
 9. **Tests y Pint en verde** antes de dar una tarea por terminada.
 10. **Secretos** solo en `.env` / GitHub Secrets. Nunca en el repo ni en el journal.

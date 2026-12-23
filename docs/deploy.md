@@ -121,6 +121,15 @@ O en la web: **Actions → Deploy → Run workflow → Tags → v1.1.0**.
 - Restaurar el backup borra todo lo que entró después, **incluidos los leads**. Es el último recurso.
 - En staging: `git revert` en `develop` y volver a pasarlo a `staging`.
 
+## Apagar el JS de las secciones
+
+Si el script de una sección rompe el sitio o parece malicioso:
+
+- **Una sección:** en el editor de la página, *Turn off this section's script* y publicar.
+- **Todas, por SSH:** `SECTION_JS_ENABLED=false` en el `.env` del servidor y después `php artisan optimize`. La caché de páginas lo tiene en cuenta: no hace falta limpiarla.
+
+El contenido sigue visible. Para volver, `true` y los mismos comandos.
+
 ## Arreglo urgente
 
 1. Si producción está rota, primero el [rollback](#rollback).

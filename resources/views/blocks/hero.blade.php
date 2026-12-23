@@ -1,4 +1,15 @@
 {{-- Único bloque que emite <h1> (AGENTS.md regla 2). La imagen, si hay, es el LCP: se carga primero. --}}
+@php
+    $sectionId ??= 's1';
+    $code = \App\Support\SectionCode::fromBlock('hero', $data, $sectionId);
+@endphp
+@if ($code)
+{{-- Un hero sin <h1> no deja la página sin título para buscadores y lectores de pantalla. --}}
+@unless ($code->hasH1())
+<h1 class="sr-only">{{ $page->title ?? '' }}</h1>
+@endunless
+@include('partials.section-code')
+@else
 @php($hasImage = filled($data['media_id'] ?? null))
 <section class="fe-section fe-section--brand pt-20 sm:pt-28">
     <div @class(['fe-container', 'fe-split' => $hasImage])>
@@ -30,3 +41,4 @@
         @endif
     </div>
 </section>
+@endif

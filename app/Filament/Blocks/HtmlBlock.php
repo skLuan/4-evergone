@@ -2,15 +2,13 @@
 
 namespace App\Filament\Blocks;
 
-use App\Support\HtmlSanitizer;
 use Filament\Forms\Components\Builder\Block;
-use Filament\Forms\Components\CodeEditor;
-use Filament\Forms\Components\CodeEditor\Enums\Language;
 use Filament\Forms\Components\TextInput;
 
 /**
- * HTML libre para diseñadores (ADR-0003). Reglas en docs/designers/brief.md.
- * Se sanea al guardar y otra vez al renderizar (ADR-0011).
+ * Sección libre para diseñadores: <style>, HTML y <script> en un solo texto (ADR-0015).
+ * Reglas en docs/designers/brief.md. Se guarda como se pegó y se limpia al mostrarla
+ * (App\Support\SectionCode): nada debe imprimir `data.html` directamente.
  */
 class HtmlBlock
 {
@@ -25,12 +23,7 @@ class HtmlBlock
                 TextInput::make('label')
                     ->label('Internal label')
                     ->helperText('Only visible in the admin, e.g. "Who we serve".'),
-                CodeEditor::make('html')
-                    ->label('HTML')
-                    ->language(Language::Html)
-                    ->required()
-                    ->dehydrateStateUsing(fn (?string $state): string => app(HtmlSanitizer::class)->sanitize($state))
-                    ->helperText('Use only the fe-* classes from the designers brief. Scripts, styles, inline style="" and <h1> are removed when you save.'),
+                ...BlockFields::code(),
             ]);
     }
 }

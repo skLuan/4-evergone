@@ -4,6 +4,8 @@
             <h2>{{ $data['heading'] }}</h2>
         @endif
         {{-- El saneador de Filament permite `style`; el nuestro no (ADR-0011). --}}
-        {!! app(\App\Support\HtmlSanitizer::class)->sanitize(\Filament\Forms\Components\RichEditor\RichContentRenderer::make($data['body'] ?? '')->toHtml()) !!}
+        @if (filled($data['body'] ?? null))
+            {!! app(\App\Support\HtmlSanitizer::class)->sanitize(\Filament\Forms\Components\RichEditor\RichContentRenderer::make($data['body'])->toHtml()) !!}
+        @endif
     </div>
 </section>

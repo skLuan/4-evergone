@@ -5,8 +5,6 @@ namespace App\Models;
 use App\Enums\PageStatus;
 use App\Enums\PageVersionEvent;
 use App\Filament\Blocks\HeroBlock;
-use App\Filament\Blocks\HtmlBlock;
-use App\Support\HtmlSanitizer;
 use App\Support\PageCache;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -200,10 +198,12 @@ class Page extends Model
         };
     }
 
-    /** @return array<string, mixed> */
+    /** Campos del hero. Uno en HTML puede guardar campos viejos que nadie ve: no cuentan. @return array<string, mixed> */
     private function hero(): array
     {
-        return collect($this->blocks ?? [])->firstWhere('type', HeroBlock::TYPE)['data'] ?? [];
+        $data = collect($this->blocks ?? [])->firstWhere('type', HeroBlock::TYPE)['data'] ?? [];
+
+        return HeroBlock::usesHtml($data) ? [] : $data;
     }
 
     /**
@@ -356,22 +356,24 @@ class Page extends Model
 
     /**
      * Evita ver cambios donde no los hay: MySQL reordena las claves JSON, el formulario agrega
-     * campos vacíos y el saneador reescribe entidades del HTML (`+` → `&#43;`) al guardar.
+     * campos vacíos o apagados y el editor de código normaliza los saltos de línea.
      *
      * @param  array<string, mixed>  $content
      * @return array<string, mixed>
      */
     private static function normalize(array $content): array
     {
-        foreach ($content['blocks'] ?? [] as $index => $block) {
-            if (($block['type'] ?? null) === HtmlBlock::TYPE) {
-                $content['blocks'][$index]['data']['html'] = app(HtmlSanitizer::class)->sanitize($block['data']['html'] ?? null);
-            }
-        }
+        $values = array_map(
+            fn (mixed $value): mixed => is_string($value) ? str_replace("\r\n", "\n", $value) : $value,
+            Arr::dot($content),
+        );
 
         return Arr::sortRecursive(array_filter(
-            Arr::dot($content),
-            fn (mixed $value): bool => ! in_array($value, [null, '', []], true),
+            $values,
+            fn (mixed $value, string $key): bool => ! in_array($value, [null, '', []], true)
+                && ! ($value === false && str_ends_with($key, '.js_off'))
+                && ! ($value === HeroBlock::FIELDS && str_ends_with($key, '.data.format')),
+            ARRAY_FILTER_USE_BOTH,
         ));
     }
 }

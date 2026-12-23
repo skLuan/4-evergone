@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PagePreviewController;
+use App\Http\Controllers\PreviewFontsController;
+use App\Http\Controllers\SectionPreviewController;
 use App\Http\Controllers\SeoController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +25,10 @@ Route::get('/preview/pages/{page}', [PagePreviewController::class, 'show'])
     ->middleware('signed:relative')
     ->name('pages.preview');
 Route::get('/preview/pages/{page}/open', [PagePreviewController::class, 'open'])->name('pages.preview.open');
+
+// Preview de una sección dentro del editor (ADR-0019) y fuentes para las vistas aisladas (ADR-0015).
+Route::post('/preview/section', SectionPreviewController::class)->name('sections.preview');
+Route::get('/preview/fonts.css', PreviewFontsController::class)->name('preview.fonts');
 
 // Guía de estilos de la librería fe-* (ADR-0010). Nunca en producción.
 Route::get('/_styleguide', function () {

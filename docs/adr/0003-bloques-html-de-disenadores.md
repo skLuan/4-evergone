@@ -3,6 +3,7 @@
 - **Estado:** Aceptado (saneamiento hecho en WP-03, ver ADR-0011; faltan los roles, WP-04)
 - **Fecha:** 2026-12-16
 - **Decide:** Lamb
+- **Cambiado por ADR-0015:** el punto 2 ("nada de `<script>` ni `<style>`") ya no aplica al bloque `html`.
 
 ## Contexto
 
