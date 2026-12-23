@@ -2,6 +2,7 @@
 #   push a staging  -> environment "staging"
 #   push de tag v*  -> environment "production"
 #   a mano          -> el entorno sale de la ref elegida: rama staging, o un tag (rollback)
+# El código va fuera de public_html y scripts/hostinger/link-docroot.sh lo publica (ADR-0022).
 # No corre tests: se corren en local y en el PR staging -> main (ADR-0009).
 # Mantener php-version igual a docker/php/Dockerfile, ci.yml y Hostinger.
 name: Deploy
@@ -33,6 +34,8 @@ jobs:
       APP_URL: ${{ vars.APP_URL }}
       PHP_BIN: ${{ vars.PHP_BIN || 'php' }}
       DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+      DOCROOT: ${{ vars.DOCROOT }}
+      DOCROOT_KEEP: ${{ vars.DOCROOT_KEEP }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,14 +64,24 @@ jobs:
           SSH_KEY: ${{ secrets.SSH_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
-          for name in APP_URL DEPLOY_PATH SSH_HOST SSH_PORT SSH_USER SSH_KEY SSH_KNOWN_HOSTS; do
+          for name in APP_URL DOCROOT DEPLOY_PATH SSH_HOST SSH_PORT SSH_USER SSH_KEY SSH_KNOWN_HOSTS; do
             if [[ -z "${!name}" ]]; then
-              echo "::error::$name is not set in this GitHub environment. See docs/deploy.md."
+              echo "::error::$name is not set in this GitHub environment (APP_URL and DOCROOT are variables, the rest are secrets). See docs/deploy.md."
               exit 1
             fi
           done
-          if [[ ! "$DEPLOY_PATH" =~ ^/[A-Za-z0-9._/-]+$ ]]; then
-            echo "::error::DEPLOY_PATH must be an absolute path without spaces."
+          for name in DEPLOY_PATH DOCROOT; do
+            if [[ ! "${!name}" =~ ^/[A-Za-z0-9._/-]+$ ]]; then
+              echo "::error::$name must be an absolute path without spaces (no ~)."
+              exit 1
+            fi
+          done
+          if [[ "$DEPLOY_PATH/" == */public_html/* ]]; then
+            echo "::error::DEPLOY_PATH is inside public_html: .env and storage/ would be public. DOCROOT is the one that goes there."
+            exit 1
+          fi
+          if [[ ! "$DOCROOT_KEEP" =~ ^[A-Za-z0-9._\ -]*$ ]]; then
+            echo "::error::DOCROOT_KEEP must be folder names separated by spaces."
             exit 1
           fi
 
@@ -100,8 +113,13 @@ jobs:
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
-          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key)
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # Una clave copiada desde Windows trae CRLF y OpenSSH responde "error in libcrypto".
+          (umask 077; printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key)
+          if ! ssh-keygen -y -P '' -f ~/.ssh/deploy_key > /dev/null; then
+            echo "::error::SSH_KEY is not a valid OpenSSH private key without passphrase."
+            exit 1
+          fi
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           cat > ~/.ssh/config <<EOF
           Host server
             HostName $SSH_HOST
@@ -110,6 +128,9 @@ jobs:
             IdentityFile ~/.ssh/deploy_key
             IdentitiesOnly yes
             StrictHostKeyChecking yes
+            ConnectTimeout 20
+            ConnectionAttempts 3
+            ServerAliveInterval 30
           EOF
 
       # Exige el .env en el destino: si DEPLOY_PATH está mal, falla aquí y no en el rsync --delete.
@@ -120,6 +141,10 @@ jobs:
           set -euo pipefail
           cd "$DEPLOY_PATH"
           [ -f .env ] || { echo "No .env in the deploy path: finish the server setup first."; exit 1; }
+          grep -Eq "^APP_KEY=[\"']?base64:" .env || { echo "APP_KEY is empty in the server .env."; exit 1; }
+          if grep -Eiq "^APP_DEBUG=[\"']?(true|1|on|yes)" .env; then echo "APP_DEBUG must be false in the server .env."; exit 1; fi
+          "$PHP_BIN" -r 'exit(PHP_VERSION_ID >= 80400 ? 0 : 1);' < /dev/null \
+            || { echo "The server CLI PHP is older than 8.4. Set PHP_BIN, e.g. /opt/alt/php84/usr/bin/php."; exit 1; }
           if [ -f vendor/autoload.php ]; then
             # Si la versión anterior quedó rota, "down" falla y el deploy debe poder repararla.
             "$PHP_BIN" artisan down --retry=60 < /dev/null || echo "Could not enable maintenance mode; continuing."
@@ -142,11 +167,13 @@ jobs:
             --exclude='/tests/' \
             ./ "server:$DEPLOY_PATH/"
 
+      # public/storage se crea con ln: Hostinger deshabilita symlink() y exec() en PHP y storage:link falla.
+      # cache:clear: el HTML de las páginas está en caché y apunta a los assets del build anterior.
       # Si algo falla aquí, el sitio queda en mantenimiento a propósito (docs/deploy.md, "Si un deploy falla").
       - name: Migrate, cache and go live
         run: |
           # shellcheck disable=SC2029 # las rutas se expanden aquí a propósito
-          ssh server "DEPLOY_PATH='$DEPLOY_PATH' PHP_BIN='$PHP_BIN' bash -s" <<'EOF'
+          ssh server "DEPLOY_PATH='$DEPLOY_PATH' PHP_BIN='$PHP_BIN' DOCROOT='$DOCROOT' DOCROOT_KEEP='$DOCROOT_KEEP' bash -s" <<'EOF'
           set -euo pipefail
           cd "$DEPLOY_PATH"
           mkdir -p storage/app/public storage/app/private storage/logs \
@@ -157,7 +184,10 @@ jobs:
           artisan cache:clear # el HTML en caché apunta a los assets de la versión anterior
           artisan optimize
           artisan filament:optimize
+          artisan cache:clear
           artisan queue:restart
+          # shellcheck disable=SC2086 # DOCROOT_KEEP es una lista separada por espacios
+          bash scripts/hostinger/link-docroot.sh "$DEPLOY_PATH/public" "$DOCROOT" $DOCROOT_KEEP < /dev/null
           artisan up
           EOF
 

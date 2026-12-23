@@ -1,6 +1,6 @@
 # Guía de deploy: staging y producción
 
-Decisiones detrás de esta guía: [ADR-0005](adr/0005-hosting-hostinger-y-deploy-github-actions.md) (hosting), [ADR-0009](adr/0009-ci-solo-al-pasar-a-produccion.md) (CI) y [ADR-0013](adr/0013-produccion-por-tag.md) (ramas y tag).
+Decisiones detrás de esta guía: [ADR-0005](adr/0005-hosting-hostinger-y-deploy-github-actions.md) (hosting), [ADR-0022](adr/0022-codigo-fuera-de-public-html.md) (carpetas en el servidor), [ADR-0009](adr/0009-ci-solo-al-pasar-a-produccion.md) (CI) y [ADR-0013](adr/0013-produccion-por-tag.md) (ramas y tag).
 
 > **Estado (22 dic 2026):** los workflows están escritos, pero el deploy está **apagado** hasta completar la [configuración única](#configuración-única). Nunca se ha ejecutado contra un servidor real: el primer deploy a staging es parte de WP-08.
 
@@ -134,7 +134,7 @@ No hay atajo directo a `main`. Si `develop` o `staging` tienen trabajo sin termi
 |---|---|---|
 | `Check ref`, `Check settings`, Composer, assets | Sin cambios | Corregir y repetir |
 | `Upload files` | En mantenimiento, archivos a medias | *Re-run failed jobs*; repetir la subida es seguro |
-| `Migrate, cache and go live` | En mantenimiento, código nuevo | Leer el error en el run. Corregir y repetir, o rollback |
+| `Migrate, cache and go live` | En mantenimiento, código nuevo | Leer el error en el run. Corregir y repetir, o rollback. Si dice *Refusing to touch it*, `DOCROOT` apunta a otro sitio |
 | `Health check` | Publicado, pero `/up` o `/admin/login` no responden bien | Revisar `storage/logs` en el servidor; rollback si está caído |
 
 El sitio se queda en mantenimiento a propósito: es preferible a servir código nuevo con una base a medio migrar. Un rollback también lo saca de mantenimiento. A mano, por SSH: `php artisan up`.
@@ -170,8 +170,12 @@ Sin el ruleset de `main`, el CI avisa en rojo pero **no impide** mergear ni empu
 | `SSH_KEY` | secret | Clave privada de deploy, sin passphrase |
 | `SSH_KNOWN_HOSTS` | secret | Salida de `ssh-keyscan -p PUERTO HOST` |
 | `DEPLOY_PATH` | secret | Ruta absoluta del proyecto en el servidor (la carpeta que contiene `artisan`) |
+| `DOCROOT` | variable | Ruta absoluta de la carpeta que sirve el dominio, dentro de `public_html` |
 | `APP_URL` | variable | URL del sitio, sin `/` final |
+| `DOCROOT_KEEP` | variable, opcional | Más carpetas del docroot a conservar, separadas por espacios. `staging`, `.well-known` y `cgi-bin` siempre se conservan |
 | `PHP_BIN` | variable, opcional | Ruta del PHP 8.4 si `php` en el servidor es otra versión |
+
+Una variable cargada como secret llega vacía al workflow, y al revés: respeta la columna *Tipo*.
 
 **Interruptores**, variables **del repositorio** (*Settings → Secrets and variables → Actions → Variables*): `STAGING_DEPLOY_ENABLED` y `PRODUCTION_DEPLOY_ENABLED`. Con `true` se enciende el deploy; sin ella, el job se omite. Enciéndelas al final, con el servidor listo.
 
@@ -185,21 +189,59 @@ La pública (`.pub`) va en Hostinger; la privada, en `SSH_KEY`.
 
 ### Hostinger
 
-*Por verificar en WP-08: los pasos marcados con (✱) dependen del plan y no se han probado.*
+El código va **fuera** de `public_html`; lo que sirve el dominio son enlaces a `public/` ([ADR-0022](adr/0022-codigo-fuera-de-public-html.md)). El deploy los crea, no hay que hacerlos a mano:
 
-1. Crear el sitio, la base MySQL y el SSL. PHP **8.4**, con `intl`, `zip`, `gd`, `bcmath`, `exif` y `pdo_mysql`.
-2. Activar SSH y agregar la clave pública de deploy.
-3. Crear la carpeta del proyecto **fuera** de `public_html` y usarla como `DEPLOY_PATH`. (✱)
-4. Hacer que el sitio sirva la carpeta `public/` del proyecto: cambiando el document root o con `public_html` como enlace simbólico. Solo `public/` puede quedar accesible desde la web. (✱)
-5. Comprobar que `php -v` por SSH sea 8.4 y que existan `rsync` y `mysqldump`. Si `php` es otra versión, definir `PHP_BIN`. (✱)
-6. Crear el `.env` en la carpeta del proyecto a partir de `.env.example`, con `chmod 600`. El deploy se niega a correr si no existe.
+```
+~/domains/4-evergone.com/
+├── production/               código, .env y storage/ de producción   ← DEPLOY_PATH
+├── staging/                  código, .env y storage/ de staging      ← DEPLOY_PATH
+└── public_html/              la sirve 4-evergone.com                 ← DOCROOT de producción
+    ├── index.php             → production/public/index.php
+    ├── build/, storage/…     → production/public/…
+    ├── .htaccess             copia gestionada por el deploy
+    └── staging/              la sirve staging.4-evergone.com         ← DOCROOT de staging
+        └── index.php …       → staging/public/…
+```
+
+| | `DEPLOY_PATH` (secret) | `DOCROOT` (variable) |
+|---|---|---|
+| Staging provisional | `/home/USUARIO/domains/luane.online/4-evergone-staging` | `/home/USUARIO/domains/luane.online/public_html/4-evergone` |
+| Staging en el plan del cliente | `/home/USUARIO/domains/4-evergone.com/staging` | `/home/USUARIO/domains/4-evergone.com/public_html/staging` |
+| Producción | `/home/USUARIO/domains/4-evergone.com/production` | `/home/USUARIO/domains/4-evergone.com/public_html` |
+
+`USUARIO` y las rutas se confirman por SSH con `pwd` y `ls -la ~/domains/*/`. El script se niega a tocar un docroot que ya sirve otra app, y lo que encuentra dentro (la página "Próximamente") lo mueve a `storage/app/docroot-backup/`.
+
+#### Staging provisional en `luane.online`
+
+> ⚠️ **Antes del primer deploy hay que cambiar el repo `PersonalLaravelWepPage`.** En `luane.online`, `public_html` es un enlace al `public/` de esa app, así que nuestra carpeta queda dentro de ella. Su workflow sube con `rsync --delete` y **borraría `public/4-evergone` en su siguiente deploy**. Se evita agregando a su `rsync`:
+>
+> ```
+> --exclude='/public/4-evergone/' \
+> ```
+>
+> Si ya pasó, volver a correr nuestro `Deploy` recrea los enlaces. El código, la base y los medios no se pierden: están fuera de esa carpeta.
+
+Si en su lugar se usa `thelamb.studio`, el riesgo es el mismo en su deploy de producción: hay que agregar `4-evergone` a su variable `HOSTINGER_DOCROOT_KEEP`.
+
+Al pasar al plan del cliente: cambiar en el environment `staging` los secrets de SSH, `DEPLOY_PATH`, `DOCROOT` y `APP_URL`, y copiar la base y `storage/app`.
+
+#### Pasos
+
+*Por verificar en WP-08: los pasos marcados con (✱) no se han probado con este proyecto.*
+
+1. Crear el subdominio, la base MySQL (una por entorno) y el SSL. PHP **8.4**, con `intl`, `zip`, `gd`, `bcmath`, `exif` y `pdo_mysql`.
+2. Activar SSH y agregar la clave pública de deploy en hPanel.
+3. **Comprobar que GitHub llega al SSH.** Los dos últimos deploys de `luane.online` (21 dic 2026) fallaron porque el servidor no respondió en el puerto SSH. Hasta que ese deploy vuelva a funcionar, el nuestro tampoco lo hará.
+4. Crear la carpeta de `DEPLOY_PATH` con `mkdir -p`. No crear ni enlazar nada en `public_html`.
+5. Comprobar por SSH `php -v`, `rsync --version` y `mysqldump --version`. Si `php` no es 8.4, definir `PHP_BIN` = `/opt/alt/php84/usr/bin/php` (es la que usa `luane.online`).
+6. Crear el `.env` en la carpeta del proyecto a partir de `.env.example`, con `chmod 600`. El deploy se niega a correr si no existe, si `APP_KEY` está vacía o si `APP_DEBUG` es `true`. Las contraseñas van **entre comillas simples**: sin ellas, `$` y `#` las recortan.
 
    | Variable | Staging | Producción |
    |---|---|---|
    | `APP_ENV` | `staging` | `production` |
    | `APP_DEBUG` | `false` | `false` |
    | `APP_KEY` | una propia | otra distinta |
-   | `APP_URL` | URL de staging | `https://www.4-evergone.com` |
+   | `APP_URL` | URL de staging (la app solo responde a este dominio) | `https://www.4-evergone.com` |
    | `LOG_STACK`, `LOG_LEVEL` | `daily`, `info` | `daily`, `warning` |
    | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | propios | propios, **nunca** `change-me` |
    | `DB_*`, `MAIL_*` | los del plan | los del plan |
@@ -209,12 +251,13 @@ La pública (`.pub`) va en Hostinger; la privada, en `SSH_KEY`.
    Para generar una clave: `docker compose exec app php artisan key:generate --show`.
 7. Encender el interruptor en GitHub y hacer el primer deploy.
 8. Sembrar el usuario admin y las páginas iniciales y las redirecciones de Squarespace, **solo la primera vez**, por SSH: `php artisan db:seed --force`.
-9. Cron cada minuto (✱): `cd DEPLOY_PATH && php artisan schedule:run >> /dev/null 2>&1`. La cola aún no está programada en `routes/console.php`: es parte de WP-08.
+9. Cron cada minuto (✱): `cd DEPLOY_PATH && php artisan schedule:run >> /dev/null 2>&1`. Con ese cron también se vacía la cola. Usa la ruta de `PHP_BIN` si la definiste.
 
 Si cambias el `.env` después, corre `php artisan optimize` y `php artisan cache:clear` en el servidor: la configuración y el HTML de las páginas están en caché.
 
 ### Qué toca y qué no toca un deploy
 
-- **Reemplaza** todo el código, `vendor/` y los assets compilados. Lo que se edite a mano en el servidor se pierde, incluido `public/.htaccess`.
+- **Reemplaza** todo el código, `vendor/` y los assets compilados. Lo que se edite a mano en el servidor se pierde, incluido el `.htaccess`.
 - **No toca** `.env`, `storage/` (medios, CVs, logs), `public/storage` ni `public/.well-known`.
+- **Vacía la caché**: el HTML guardado de las páginas apunta a los assets del build anterior.
 - **No siembra ni sobrescribe contenido**: solo corre migraciones (regla 5 de `AGENTS.md`).

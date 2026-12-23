@@ -56,6 +56,7 @@ Si el agente corre en un entorno con PHP 8.4 y Composer nativos (por ejemplo, un
 | `database/seeders/PageSeeder.php` | Páginas mínimas (borrador parafraseado de producción) |
 | `docs/designers/brief.md` | Reglas del bloque HTML para diseñadores y sus agentes (contrato de `fe-*`, lo vigila `DesignerBriefTest`) |
 | `resources/views/styleguide.blade.php` | `/_styleguide`: todas las clases `fe-*` renderizadas (404 en producción) |
+| `scripts/hostinger/link-docroot.sh` | Enlaza `public/` dentro de `public_html` en cada deploy (ADR-0022) |
 | `resources/js/app.js` | JS público nativo: menú móvil y dropdown (ADR-0010, sin Alpine) |
 
 ## Reglas del proyecto (no negociables)

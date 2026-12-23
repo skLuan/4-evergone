@@ -275,3 +275,28 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 
 ### Prompt de continuación
 > Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Haz `git fetch`; lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. WP-05 está en `develop`; crea tu rama desde ahí. WP-13 está en curso en `claude/wp-13-editor-secciones`. El siguiente sin empezar es **WP-06** (`docs/plans/wp-06-formularios-leads.md`, ADR-0004). Ojo en WP-06: el HTML público está en caché (`PageCache`), así que el formulario no puede llevar `@csrf` ni errores de sesión en la página.
+
+---
+
+## 2026-12-23 · WP-08 (parte 2): deploy adaptado a `public_html` compartido (Claude Code, desktop, worktree `wp-08-hostinger`)
+
+### Qué se hizo
+- Se revisaron `skLuan/thelamb.studio-web` y `skLuan/PersonalLaravelWepPage`, que ya despliegan en Hostinger. El primero ya resolvía staging dentro de `public_html`; se adaptó su script.
+- **ADR-0022** y `scripts/hostinger/link-docroot.sh`: el código va fuera de `public_html` y el deploy enlaza `public/` dentro. Vale para `public_html/4-evergone` hoy y para `public_html` + `public_html/staging` en el plan del cliente.
+- `deploy.yml`: variables `DOCROOT` y `DOCROOT_KEEP`; revisa rutas, clave SSH, `APP_KEY`, `APP_DEBUG` y PHP 8.4 antes de tocar el sitio; vacía la caché de páginas (WP-05), que si no apuntaría a los assets anteriores.
+- `trustHosts` en `bootstrap/app.php`: staging solo responde en su dominio.
+- Cola programada en `routes/console.php`.
+
+### Hallazgos
+- `4-evergone.luane.online` ya existe y muestra "Próximamente". **El deploy de `luane.online` borraría esa carpeta** (`rsync --delete`; reproducido en un contenedor). Falta el `--exclude` en ese repo.
+- Los dos últimos deploys de `luane.online` (21 dic) fallaron: GitHub no pudo conectar al SSH del servidor. Causa sin confirmar.
+
+### Verificado
+- Deploy simulado dos veces con la misma estructura de carpetas: páginas en 200, robots bloqueado, 400 desde el dominio principal.
+- Tests y Pint en verde, `actionlint` sin avisos.
+
+### No verificado
+- Nada se ha ejecutado contra el servidor real. Tampoco el cron ni `queue:work` en segundo plano en Hostinger.
+
+### Prompt de continuación
+> Usa el prompt de WP-08 en `docs/plans/next-session.md`. Antes del primer deploy: `--exclude='/public/4-evergone/'` en el `rsync` de `PersonalLaravelWepPage` y confirmar que GitHub llega al SSH de Hostinger.

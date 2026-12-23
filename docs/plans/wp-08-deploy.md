@@ -4,10 +4,10 @@ Ver ADR-0005, ADR-0013 y la guía `docs/deploy.md` (escrita; falta probarla cont
 
 ## Staging (plan de Hostinger de The Lamb)
 1. Crear el sitio en un subdominio de The Lamb; PHP = versión del Dockerfile; base MySQL; SSL.
-2. Document root → `public/` del proyecto (en hosting compartido: carpeta del proyecto fuera de `public_html` y `public_html` apuntando a `public/`, o symlink).
+2. Código fuera de `public_html`; el deploy enlaza `public/` dentro de `public_html/4-evergone` (ADR-0022). Antes, excluir esa carpeta del `rsync` de `PersonalLaravelWepPage` (`docs/deploy.md`).
 3. Acceso SSH con una clave de deploy dedicada (privada en el secret `SSH_KEY` del environment `staging`; la lista completa está en `docs/deploy.md`).
 4. `.env` de staging en el servidor (`APP_ENV=staging`, `APP_DEBUG=false`, mail real o Mailtrap, `FIELDROUTES_ENABLED=false`).
-5. Cron cada minuto: `cd <ruta> && php artisan schedule:run >> /dev/null 2>&1`. En `routes/console.php`, programar `queue:work --stop-when-empty --max-time=50` cada minuto con `withoutOverlapping()`.
+5. Cron cada minuto: `cd <ruta> && php artisan schedule:run >> /dev/null 2>&1`. La cola ya está programada en `routes/console.php`.
 6. Protección: autenticación básica o `robots` bloqueado + `noindex`.
 
 ## Workflow `.github/workflows/deploy.yml`
