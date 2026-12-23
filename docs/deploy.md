@@ -132,7 +132,8 @@ No hay atajo directo a `main`. Si `develop` o `staging` tienen trabajo sin termi
 
 | Falló en | Estado del sitio | Qué hacer |
 |---|---|---|
-| `Check ref`, `Check settings`, Composer, assets | Sin cambios | Corregir y repetir |
+| `Check ref`, Composer, assets, `Check settings`, `Unpack and check the build` | Sin cambios | Corregir y repetir |
+| `Check SSH connection` | Sin cambios | El error dice en qué red cayó el runner. Si es Amazon, *Re-run failed jobs*; si no, revisar los secrets `SSH_*` y el SSH en hPanel |
 | `Upload files` | En mantenimiento, archivos a medias | *Re-run failed jobs*; repetir la subida es seguro |
 | `Migrate, cache and go live` | En mantenimiento, código nuevo | Leer el error en el run. Corregir y repetir, o rollback. Si dice *Refusing to touch it*, `DOCROOT` apunta a otro sitio |
 | `Health check` | Publicado, pero `/up` o `/admin/login` no responden bien | Revisar `storage/logs` en el servidor; rollback si está caído |
@@ -227,7 +228,7 @@ Al pasar al plan del cliente: cambiar en el environment `staging` los secrets de
 
 1. Crear el subdominio, la base MySQL (una por entorno) y el SSL. PHP **8.4**, con `intl`, `zip`, `gd`, `bcmath`, `exif` y `pdo_mysql`.
 2. Activar SSH y agregar la clave pública de deploy en hPanel.
-3. **Comprobar que GitHub llega al SSH.** Los dos últimos deploys de `luane.online` (21 dic 2026) fallaron porque el servidor no respondió en el puerto SSH. Hasta que ese deploy vuelva a funcionar, el nuestro tampoco lo hará.
+3. **Runner del deploy.** Hostinger descarta el SSH que viene de AWS, y GitHub reparte los runners normales (`ubuntu-latest`) entre Azure y AWS al azar: así fallaron deploys de `luane.online` en diciembre de 2026. Por eso `deploy.yml` tiene dos jobs: `build` corre en cualquiera y `deploy`, el único que usa SSH, en `ubuntu-slim`. GitHub no garantiza que `ubuntu-slim` siga siempre en Azure; si algún día falla, el paso `Check SSH connection` lo dice.
 4. Crear la carpeta de `DEPLOY_PATH` con `mkdir -p`. No crear ni enlazar nada en `public_html`.
 5. Comprobar por SSH `php -v`, `rsync --version` y `mysqldump --version`. Si `php` no es 8.4, definir `PHP_BIN` = `/opt/alt/php84/usr/bin/php` (es la que usa `luane.online`).
 6. Crear el `.env` en la carpeta del proyecto a partir de `.env.example`, con `chmod 600`. El deploy se niega a correr si no existe, si `APP_KEY` está vacía o si `APP_DEBUG` es `true`. Las contraseñas van **entre comillas simples**: sin ellas, `$` y `#` las recortan.

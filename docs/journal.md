@@ -300,3 +300,24 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 
 ### Prompt de continuación
 > Usa el prompt de WP-08 en `docs/plans/next-session.md`. Antes del primer deploy: mergear skLuan/PersonalLaravelWepPage#17 (agrega `4-evergone` a `HOSTED_SITES`, para que el deploy de `luane.online` no borre la carpeta) y confirmar que GitHub llega al SSH de Hostinger.
+
+---
+
+## 2026-12-23 · WP-08 (parte 3): runner del deploy (Claude Code, desktop, worktree `wp-08-hostinger`)
+
+### Qué se hizo
+- Causa de los fallos de SSH: Hostinger bloquea los runners de GitHub que caen en AWS (diagnosticado en `PersonalLaravelWepPage`, rama `claude/deploy-error-efef8a`).
+- `deploy.yml` pasa a dos jobs: `build` (`ubuntu-latest`) empaqueta y `deploy` (`ubuntu-slim`, Azure) publica. Antes de tocar el sitio se comprueba que el build esté completo y que haya conexión SSH.
+- Skill personal `hostinger-laravel-deploy` (fuera del repo) con esta técnica para otros clientes.
+
+### Verificado
+- Los pasos reales del workflow, simulados en un contenedor con carpetas separadas para cada job: dos deploys seguidos y páginas en 200. El artefacto no lleva `.env`.
+
+### No verificado
+- El workflow en GitHub y contra el servidor real.
+
+### Pendientes
+- `4-evergone.luane.online` responde 404 desde hoy: el deploy de `luane.online` de las 12:49 probablemente borró la carpeta. Mergear skLuan/PersonalLaravelWepPage#17 y después recrearla en hPanel.
+
+### Prompt de continuación
+> Usa el prompt de WP-08 en `docs/plans/next-session.md`. Antes del primer deploy: mergear skLuan/PersonalLaravelWepPage#17, comprobar que existe `public_html/4-evergone` y seguir los pasos de Hostinger en `docs/deploy.md`.

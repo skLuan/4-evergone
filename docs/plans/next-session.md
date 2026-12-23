@@ -58,7 +58,7 @@ Tengo las credenciales de FieldRoutes en el .env local y la documentación en do
 ## WP-08: Deploy
 ```
 Sigue CLAUDE.md, ADR-0005 y ADR-0013. Trabaja en WP-08 (docs/plans/wp-08-deploy.md).
-La guía (docs/deploy.md) y .github/workflows/deploy.yml ya están escritos, sin probar contra un servidor. Staging va provisionalmente en public_html/4-evergone de luane.online (ADR-0022): comprueba que ese repo ya excluye la carpeta y que GitHub llega al SSH, guíame por la configuración única, haz el primer deploy a staging y corrige la guía donde Hostinger se comporte distinto. No subas secretos al repo.
+La guía (docs/deploy.md) y .github/workflows/deploy.yml ya están escritos, sin probar contra un servidor. Staging va provisionalmente en public_html/4-evergone de luane.online (ADR-0022): comprueba que ese repo ya excluye la carpeta (PR skLuan/PersonalLaravelWepPage#17) y que la carpeta existe, guíame por la configuración única, haz el primer deploy a staging y corrige la guía donde Hostinger se comporte distinto. No subas secretos al repo.
 ```
 
 ## WP-09 a WP-12

@@ -14,7 +14,7 @@ El trabajo está partido en **paquetes de trabajo (WP)** del tamaño de una sesi
 | 05 | SEO: campos, títulos, JSON-LD, sitemap, robots, redirecciones | 04 | 9 ene | ✅ En `develop`; falta el Rich Results Test y pasar a `staging` |
 | 06 | Formularios y leads (assessment + careers), email, anti-spam | 02 | 9 ene | ⬜ |
 | 07 | Integración FieldRoutes (cola, reintentos, logs) | 06 + credenciales del cliente | 16 ene | ⬜ bloqueado |
-| 08 | Deploy: Hostinger staging, GitHub Actions, cron/cola, SMTP + DNS de email | 01 | 23 dic (staging) / 16 ene (prod) | 🟡 Workflows, enlace a `public_html` y cola listos; falta excluir la carpeta en `luane.online`, SSH, secrets y email |
+| 08 | Deploy: Hostinger staging, GitHub Actions, cron/cola, SMTP + DNS de email | 01 | 23 dic (staging) / 16 ene (prod) | 🟡 Workflows, enlace a `public_html` y cola listos; falta mergear skLuan/PersonalLaravelWepPage#17 (protege la carpeta en `luane.online`), secrets y email |
 | 09 | Migración de contenido (export XML Squarespace, medios, correcciones de auditoría) | 03, 05 | 16 ene | ⬜ |
 | 10 | QA en staging + aprobación del cliente | 05–09 | 23 ene | ⬜ |
 | 11 | Go-live: producción en Hostinger del cliente + cutover DNS | 10 | 30 ene | ⬜ |
