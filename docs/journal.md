@@ -399,3 +399,60 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 - **Otro cruce corregido:** la caché de páginas de WP-05 seguía sirviendo el JS después de `SECTION_JS_ENABLED=false`. Ahora el interruptor es parte de la clave y ya no hace falta `cache:clear`.
 - **Pendiente:** `claude/wp-08-hostinger` (`759eedc`) sigue sin unir.
 - Las secciones nuevas de producción se convierten como dice la entrada anterior; después sigue WP-17.
+
+---
+
+## 2026-12-23 · WP-08 (parte 2): deploy adaptado a `public_html` compartido (Claude Code, desktop, worktree `wp-08-hostinger`)
+
+### Qué se hizo
+- Se revisaron `skLuan/thelamb.studio-web` y `skLuan/PersonalLaravelWepPage`, que ya despliegan en Hostinger. El primero ya resolvía staging dentro de `public_html`; se adaptó su script.
+- **ADR-0022** y `scripts/hostinger/link-docroot.sh`: el código va fuera de `public_html` y el deploy enlaza `public/` dentro. Vale para `public_html/4-evergone` hoy y para `public_html` + `public_html/staging` en el plan del cliente.
+- `deploy.yml`: variables `DOCROOT` y `DOCROOT_KEEP`; revisa rutas, clave SSH, `APP_KEY`, `APP_DEBUG` y PHP 8.4 antes de tocar el sitio; vacía la caché de páginas (WP-05), que si no apuntaría a los assets anteriores.
+- `trustHosts` en `bootstrap/app.php`: staging solo responde en su dominio.
+- Cola programada en `routes/console.php`.
+
+### Hallazgos
+- `4-evergone.luane.online` ya existe y muestra "Próximamente". **El deploy de `luane.online` borraría esa carpeta** (`rsync --delete`; reproducido en un contenedor). Falta el `--exclude` en ese repo.
+- Los dos últimos deploys de `luane.online` (21 dic) fallaron: GitHub no pudo conectar al SSH del servidor. Causa sin confirmar.
+
+### Verificado
+- Deploy simulado dos veces con la misma estructura de carpetas: páginas en 200, robots bloqueado, 400 desde el dominio principal.
+- Tests y Pint en verde, `actionlint` sin avisos.
+
+### No verificado
+- Nada se ha ejecutado contra el servidor real. Tampoco el cron ni `queue:work` en segundo plano en Hostinger.
+
+### Prompt de continuación
+> Usa el prompt de WP-08 en `docs/plans/next-session.md`. Antes del primer deploy: mergear skLuan/PersonalLaravelWepPage#17 (agrega `4-evergone` a `HOSTED_SITES`, para que el deploy de `luane.online` no borre la carpeta) y confirmar que GitHub llega al SSH de Hostinger.
+
+---
+
+## 2026-12-23 · WP-08 (parte 3): runner del deploy (Claude Code, desktop, worktree `wp-08-hostinger`)
+
+### Qué se hizo
+- Causa de los fallos de SSH: Hostinger bloquea los runners de GitHub que caen en AWS (diagnosticado en `PersonalLaravelWepPage`, rama `claude/deploy-error-efef8a`).
+- `deploy.yml` pasa a dos jobs: `build` (`ubuntu-latest`) empaqueta y `deploy` (`ubuntu-slim`, Azure) publica. Antes de tocar el sitio se comprueba que el build esté completo y que haya conexión SSH.
+- Skill personal `hostinger-laravel-deploy` (fuera del repo) con esta técnica para otros clientes.
+
+### Verificado
+- Los pasos reales del workflow, simulados en un contenedor con carpetas separadas para cada job: dos deploys seguidos y páginas en 200. El artefacto no lleva `.env`.
+
+### No verificado
+- El workflow en GitHub y contra el servidor real.
+
+### Pendientes
+- `4-evergone.luane.online` responde 404 desde hoy: el deploy de `luane.online` de las 12:49 probablemente borró la carpeta. Mergear skLuan/PersonalLaravelWepPage#17 y después recrearla en hPanel.
+
+### Prompt de continuación
+> Usa el prompt de WP-08 en `docs/plans/next-session.md`. Antes del primer deploy: mergear skLuan/PersonalLaravelWepPage#17, comprobar que existe `public_html/4-evergone` y seguir los pasos de Hostinger en `docs/deploy.md`.
+
+---
+
+## 2026-12-23 (3) · WP-08 pasa a `develop` (Claude Code, desktop)
+
+- Unión local de `claude/wp-08-hostinger` sobre WP-13, sin subir a GitHub. Único conflicto: este archivo; se conservaron las entradas de ambos lados.
+- **Verificado sobre la versión unida:** assets compilados desde cero, 181 tests, Pint y `actionlint`.
+- **Pendiente:** publicar `develop` en GitHub y lo que falta de WP-08 (entrada anterior: PR en `luane.online`, carpeta en hPanel, secrets y email).
+
+### Prompt de continuación
+> Todo lo hecho está en `develop`: crea tu rama desde ahí. Para el primer deploy a staging, sigue el prompt de WP-08 en `docs/plans/next-session.md`. En desarrollo, sigue **WP-17**.

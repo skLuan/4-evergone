@@ -40,6 +40,7 @@ Documento de diseño del sistema. Las decisiones con sus alternativas están en 
                     │   └─ Redirects, Users/Roles                                          │
                     │  MySQL/MariaDB  ·  storage/ (medios públicos, CVs privados)          │
                     │  cron → schedule:run → queue:work --stop-when-empty                  │
+                    │  código fuera de public_html; dentro solo enlaces a public/ (ADR-0022)│
                     └──────────────────────────────────────────────────────────────────────┘
  GitHub (código) ──Actions: build + rsync/SSH──▶ staging (push a staging) / producción (tag v* sobre main)
 ```

@@ -2,6 +2,9 @@
 #   push a staging  -> environment "staging"
 #   push de tag v*  -> environment "production"
 #   a mano          -> el entorno sale de la ref elegida: rama staging, o un tag (rollback)
+# El código va fuera de public_html y scripts/hostinger/link-docroot.sh lo publica (ADR-0022).
+# Dos jobs porque Hostinger descarta el SSH que viene de AWS, y GitHub asigna los runners normales a Azure
+# o AWS al azar. "build" corre en cualquiera; "deploy" necesita ubuntu-slim, que hoy siempre es Azure.
 # No corre tests: se corren en local y en el PR staging -> main (ADR-0009).
 # Mantener php-version igual a docker/php/Dockerfile, ci.yml y Hostinger.
 name: Deploy
@@ -21,18 +24,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     # Interruptores (variables del repo). Sin ellos el job se omite: no hay runs en rojo ni minutos gastados.
     if: >-
       (startsWith(github.ref, 'refs/tags/') && vars.PRODUCTION_DEPLOY_ENABLED == 'true') ||
       (!startsWith(github.ref, 'refs/tags/') && vars.STAGING_DEPLOY_ENABLED == 'true')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    environment: ${{ startsWith(github.ref, 'refs/tags/') && 'production' || 'staging' }}
-    env:
-      APP_URL: ${{ vars.APP_URL }}
-      PHP_BIN: ${{ vars.PHP_BIN || 'php' }}
-      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,25 +48,6 @@ jobs:
           fi
           if ! git merge-base --is-ancestor HEAD origin/main; then
             echo "::error::Tag $GITHUB_REF_NAME is not on main. Merge staging into main first, then tag main."
-            exit 1
-          fi
-
-      - name: Check settings
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_PORT: ${{ secrets.SSH_PORT }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_KEY: ${{ secrets.SSH_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-        run: |
-          for name in APP_URL DEPLOY_PATH SSH_HOST SSH_PORT SSH_USER SSH_KEY SSH_KNOWN_HOSTS; do
-            if [[ -z "${!name}" ]]; then
-              echo "::error::$name is not set in this GitHub environment. See docs/deploy.md."
-              exit 1
-            fi
-          done
-          if [[ ! "$DEPLOY_PATH" =~ ^/[A-Za-z0-9._/-]+$ ]]; then
-            echo "::error::DEPLOY_PATH must be an absolute path without spaces."
             exit 1
           fi
 
@@ -91,6 +70,77 @@ jobs:
           npm ci
           npm run build
 
+      # En un tar porque upload-artifact pierde permisos, enlaces y archivos ocultos.
+      # El repo es público y el artefacto también: nunca puede llevar un .env.
+      - name: Pack the build
+        run: tar -czf "$RUNNER_TEMP/build.tgz" --exclude=./.git --exclude=./node_modules --exclude=./.env .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: ${{ runner.temp }}/build.tgz
+          compression-level: 0
+          retention-days: 7 # "Re-run failed jobs" lo reutiliza
+          if-no-files-found: error
+          overwrite: true
+
+  deploy:
+    needs: build # si build se omite o falla, este job tampoco corre
+    runs-on: ubuntu-slim # no usar ubuntu-latest: puede caer en AWS y Hostinger lo bloquea
+    timeout-minutes: 15 # es el máximo de ubuntu-slim
+    environment: ${{ startsWith(github.ref, 'refs/tags/') && 'production' || 'staging' }}
+    env:
+      APP_URL: ${{ vars.APP_URL }}
+      PHP_BIN: ${{ vars.PHP_BIN || 'php' }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+      DOCROOT: ${{ vars.DOCROOT }}
+      DOCROOT_KEEP: ${{ vars.DOCROOT_KEEP }}
+    steps:
+      - name: Check settings
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          for name in APP_URL DOCROOT DEPLOY_PATH SSH_HOST SSH_PORT SSH_USER SSH_KEY SSH_KNOWN_HOSTS; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::$name is not set in this GitHub environment (APP_URL and DOCROOT are variables, the rest are secrets). See docs/deploy.md."
+              exit 1
+            fi
+          done
+          for name in DEPLOY_PATH DOCROOT; do
+            if [[ ! "${!name}" =~ ^/[A-Za-z0-9._/-]+$ ]]; then
+              echo "::error::$name must be an absolute path without spaces (no ~)."
+              exit 1
+            fi
+          done
+          if [[ "$DEPLOY_PATH/" == */public_html/* ]]; then
+            echo "::error::DEPLOY_PATH is inside public_html: .env and storage/ would be public. DOCROOT is the one that goes there."
+            exit 1
+          fi
+          if [[ ! "$DOCROOT_KEEP" =~ ^[A-Za-z0-9._\ -]*$ ]]; then
+            echo "::error::DOCROOT_KEEP must be folder names separated by spaces."
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+          path: ${{ runner.temp }}
+
+      # El rsync --delete copia esta carpeta tal cual: un build incompleto tiene que parar aquí.
+      - name: Unpack and check the build
+        run: |
+          tar -xzf "$RUNNER_TEMP/build.tgz"
+          for file in artisan vendor/autoload.php public/index.php public/build/manifest.json scripts/hostinger/link-docroot.sh; do
+            if [[ ! -f "$file" ]]; then
+              echo "::error::$file is missing from the build."
+              exit 1
+            fi
+          done
+
       - name: Configure SSH
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
@@ -100,8 +150,13 @@ jobs:
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
-          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key)
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # Una clave copiada desde Windows trae CRLF y OpenSSH responde "error in libcrypto".
+          (umask 077; printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key)
+          if ! ssh-keygen -y -P '' -f ~/.ssh/deploy_key > /dev/null; then
+            echo "::error::SSH_KEY is not a valid OpenSSH private key without passphrase."
+            exit 1
+          fi
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           cat > ~/.ssh/config <<EOF
           Host server
             HostName $SSH_HOST
@@ -110,7 +165,18 @@ jobs:
             IdentityFile ~/.ssh/deploy_key
             IdentitiesOnly yes
             StrictHostKeyChecking yes
+            ConnectTimeout 20
+            ConnectionAttempts 3
+            ServerAliveInterval 30
           EOF
+
+      - name: Check SSH connection
+        run: |
+          if ! ssh server true; then
+            network="$(curl -s -m 8 https://ipinfo.io/org || echo unknown)"
+            echo "::error::Could not open SSH from this runner (network: $network). If it is Amazon, Hostinger blocks it: run the job again. Otherwise read the ssh message above and check the SSH_* secrets and SSH Access in hPanel."
+            exit 1
+          fi
 
       # Exige el .env en el destino: si DEPLOY_PATH está mal, falla aquí y no en el rsync --delete.
       - name: Maintenance mode on
@@ -120,6 +186,10 @@ jobs:
           set -euo pipefail
           cd "$DEPLOY_PATH"
           [ -f .env ] || { echo "No .env in the deploy path: finish the server setup first."; exit 1; }
+          grep -Eq "^APP_KEY=[\"']?base64:" .env || { echo "APP_KEY is empty in the server .env."; exit 1; }
+          if grep -Eiq "^APP_DEBUG=[\"']?(true|1|on|yes)" .env; then echo "APP_DEBUG must be false in the server .env."; exit 1; fi
+          "$PHP_BIN" -r 'exit(PHP_VERSION_ID >= 80400 ? 0 : 1);' < /dev/null \
+            || { echo "The server CLI PHP is older than 8.4. Set PHP_BIN, e.g. /opt/alt/php84/usr/bin/php."; exit 1; }
           if [ -f vendor/autoload.php ]; then
             # Si la versión anterior quedó rota, "down" falla y el deploy debe poder repararla.
             "$PHP_BIN" artisan down --retry=60 < /dev/null || echo "Could not enable maintenance mode; continuing."
@@ -142,11 +212,13 @@ jobs:
             --exclude='/tests/' \
             ./ "server:$DEPLOY_PATH/"
 
+      # public/storage se crea con ln: Hostinger deshabilita symlink() y exec() en PHP y storage:link falla.
+      # cache:clear: el HTML de las páginas está en caché y apunta a los assets del build anterior.
       # Si algo falla aquí, el sitio queda en mantenimiento a propósito (docs/deploy.md, "Si un deploy falla").
       - name: Migrate, cache and go live
         run: |
           # shellcheck disable=SC2029 # las rutas se expanden aquí a propósito
-          ssh server "DEPLOY_PATH='$DEPLOY_PATH' PHP_BIN='$PHP_BIN' bash -s" <<'EOF'
+          ssh server "DEPLOY_PATH='$DEPLOY_PATH' PHP_BIN='$PHP_BIN' DOCROOT='$DOCROOT' DOCROOT_KEEP='$DOCROOT_KEEP' bash -s" <<'EOF'
           set -euo pipefail
           cd "$DEPLOY_PATH"
           mkdir -p storage/app/public storage/app/private storage/logs \
@@ -157,7 +229,10 @@ jobs:
           artisan cache:clear # el HTML en caché apunta a los assets de la versión anterior
           artisan optimize
           artisan filament:optimize
+          artisan cache:clear
           artisan queue:restart
+          # shellcheck disable=SC2086 # DOCROOT_KEEP es una lista separada por espacios
+          bash scripts/hostinger/link-docroot.sh "$DEPLOY_PATH/public" "$DOCROOT" $DOCROOT_KEEP < /dev/null
           artisan up
           EOF
 
