@@ -323,3 +323,30 @@ Primer arranque real de `compose.yaml` + `docker/php/Dockerfile` en Windows 11 (
 ### Pendientes
 - Decidir si se cargan Quasimoda (requiere licencia) y Raleway, o si los diseños pasan a DM Serif Display y DM Sans.
 - Unir la rama a `develop`. El prompt de continuación de la entrada anterior sigue vigente (WP-17).
+
+---
+
+## 2026-12-23 · Secciones de producción al formato del brief (Claude Code, desktop, rama `claude/wp-13-editor-secciones`)
+
+### Qué se hizo
+- Nueva carpeta `docs/designers/sections/`: secciones reales del sitio en Squarespace pasadas al brief v2, listas para pegar en un bloque HTML. Primera: `protection-plans.html` (texto fijo + imágenes que pasan; la línea de "Protection plans" cambia con la imagen visible).
+- `DesignerSectionsTest`: cada archivo de la carpeta pasa por `SectionCode::parse()` sin avisos, sin `<h1>` y solo con clases `fe-*` del brief.
+- Enlaces a la carpeta desde `AGENTS.md` y el brief.
+
+### Cómo se convierte una sección de Squarespace
+- Se quitan los ajustes para Squarespace (`section.page-section:has(...)`, `100vw`, `#header`) y las fuentes y colores propios: se usan las clases `fe-*`, los tokens `var(--color-…)` y `selector`.
+- El header del sitio es `[data-site-header]` (sticky, 4.5rem): el JS puede leer su alto, nunca cambiarlo.
+- Lo que la sección oculta se oculta bajo una clase que pone el propio script (`is-ready`), así el contenido se ve si el script falla.
+- Las imágenes del CDN de Squarespace no se muestran: quedan como `/storage/media/CAMBIAR-N.jpg` hasta subirlas a Media library.
+
+### Verificado
+- 143 tests en verde y Pint OK. JS revisado con `node --check`.
+- **No verificado:** la sección en un navegador (sticky, cambio de línea, barra fija en móvil).
+
+### Pendientes
+- Subir las imágenes de `protection-plans` a Media library y cambiar los `src`.
+- El copy de `protection-plans` habla de casas (B2C); la regla 4 pide B2B. Lamb decide si se reescribe.
+- Lamb irá mandando más secciones de producción para convertir.
+
+### Prompt de continuación
+> Estás en el repo `4-evergone` (Laravel 13 + Filament 5). Lee `CLAUDE.md`, la última entrada de `docs/journal.md` y `docs/plans/roadmap.md`. Si Lamb manda HTML de una sección de producción, conviértela al brief (`docs/designers/brief.md`) siguiendo `docs/designers/sections/protection-plans.html` como ejemplo, guárdala en `docs/designers/sections/`, súmala al índice del README y corre `DesignerSectionsTest`. Si no, sigue con el prompt de la entrada anterior (WP-13 a `develop`, luego WP-17).

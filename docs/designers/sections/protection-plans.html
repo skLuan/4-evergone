@@ -1,0 +1,196 @@
+<style>
+  /* Protection plans: texto fijo a la izquierda, imágenes que pasan a la derecha.
+     La línea de "Protection plans" cambia según la imagen visible. */
+  selector {
+    --pp-top: 4.5rem;        /* alto del header fijo; el script lo mide */
+    --pp-img-gap: 2rem;
+  }
+
+  selector .pp-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  selector .pp-link svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.2s ease;
+  }
+  selector .pp-link:hover svg { transform: translateX(3px); }
+
+  selector .pp-plans { margin-top: 2.5rem; }
+  selector .pp-plans .fe-subheading { margin-bottom: 0.75rem; }
+
+  /* Imágenes: misma proporción aunque el archivo venga de otro tamaño */
+  selector .pp-images {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pp-img-gap);
+  }
+  selector .pp-images .fe-media {
+    aspect-ratio: 610 / 557;
+    border: 1px solid var(--color-brand-200);
+  }
+
+  /* Con el script listo: una sola línea visible, entra desde abajo y sale hacia arriba.
+     Sin script se ven las cuatro como lista. */
+  selector .pp.is-ready .pp-plans__list {
+    display: grid;
+    overflow: hidden;
+  }
+  selector .pp.is-ready .pp-plans__list > li {
+    grid-area: 1 / 1;
+    margin: 0;
+    opacity: 0;
+    transform: translateY(100%);
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.45s ease;
+  }
+  selector .pp.is-ready .pp-plans__list > li.is-before { transform: translateY(-100%); }
+  selector .pp.is-ready .pp-plans__list > li.is-active { opacity: 1; transform: none; }
+
+  /* Móvil y tablet vertical: una columna. "Protection plans" se vuelve una barra fija
+     bajo el header mientras las imágenes pasan por debajo. */
+  @media (max-width: 63.99rem) {
+    selector .pp-content { display: contents; }
+    selector .pp-layout {
+      display: flex;
+      flex-direction: column;
+    }
+    selector .pp-link { align-self: flex-start; }
+    selector .pp-plans {
+      position: sticky;
+      top: var(--pp-top);
+      z-index: 2;
+      margin: 2rem -1.25rem 1.5rem;
+      padding: 1rem 1.25rem;
+      background: #fff;
+      box-shadow: 0 1px 0 var(--color-line);
+    }
+    selector .pp-plans .fe-subheading {
+      margin-bottom: 0.25rem;
+      font-size: 1.25rem;
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    selector .pp-plans {
+      margin-inline: -2rem;
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Escritorio: dos columnas, el texto queda fijo mientras bajan las imágenes */
+  @media (min-width: 64rem) {
+    selector { --pp-img-gap: 10rem; }
+    selector .pp-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 4rem;
+      align-items: start;
+    }
+    selector .pp-content {
+      position: sticky;
+      top: calc(var(--pp-top) + 3rem);
+    }
+  }
+</style>
+
+<section class="fe-section pp" aria-labelledby="pp-title">
+  <div class="fe-container pp-layout">
+
+    <div class="pp-content">
+      <h2 class="fe-heading" id="pp-title">Customized pest control for every home</h2>
+      <p class="fe-lead">No two homes are exactly alike. That's why we design a custom treatment plan for every customer instead of relying on one-size-fits-all spraying.</p>
+
+      <a class="fe-link pp-link" href="/contact">
+        <span>Ask us about our ongoing protection plans</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6"/></svg>
+      </a>
+
+      <!-- Línea 1 = imagen 1, línea 2 = imagen 2, etc. -->
+      <div class="pp-plans">
+        <h3 class="fe-subheading">Protection plans</h3>
+        <ul class="fe-list-check pp-plans__list">
+          <li>Targeted treatments based on your exact pest issue</li>
+          <li>Interior and exterior protection where it matters most</li>
+          <li>Flexible scheduling to fit your routine</li>
+          <li>Options for one-time treatments or ongoing protection plans</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pp-images">
+      <img class="fe-media" src="/storage/media/CAMBIAR-1.jpg" alt="Technician walking across a wide, healthy lawn" width="610" height="557" loading="lazy">
+      <img class="fe-media" src="/storage/media/CAMBIAR-2.jpg" alt="Flower bed in full bloom" width="610" height="557" loading="lazy">
+      <img class="fe-media" src="/storage/media/CAMBIAR-3.jpg" alt="Aerial view of a Mediterranean-style home with pool and palms" width="610" height="557" loading="lazy">
+      <img class="fe-media" src="/storage/media/CAMBIAR-4.jpg" alt="Two-story home with hydrangeas and mature trees" width="610" height="557" loading="lazy">
+    </div>
+
+  </div>
+</section>
+
+<script>
+  var root = section.querySelector('.pp');
+  var images = Array.prototype.slice.call(section.querySelectorAll('.pp-images img'));
+  var lines = Array.prototype.slice.call(section.querySelectorAll('.pp-plans__list > li'));
+  var plans = section.querySelector('.pp-plans');
+  var header = document.querySelector('[data-site-header]'); // solo se lee su alto
+  var desktop = matchMedia('(min-width: 64rem)');
+  var current = -1;
+  var queued = false;
+
+  if (!root || !images.length || !lines.length) return;
+
+  // Sin animación si se pide menos movimiento: el CSS global del sitio anula las transiciones,
+  // así que la línea igual cambia con la imagen, pero sin deslizarse.
+  root.classList.add('is-ready');
+
+  function select(i) {
+    if (i === current) return;
+    current = i;
+    lines.forEach(function (line, k) {
+      line.classList.toggle('is-active', k === i);
+      line.classList.toggle('is-before', k < i);
+    });
+  }
+
+  // Escritorio: el centro de la pantalla. Una columna: un poco debajo de la barra fija.
+  function readingLine() {
+    if (desktop.matches) return window.innerHeight * 0.5;
+    var bottom = plans.getBoundingClientRect().bottom;
+    return bottom + (window.innerHeight - bottom) * 0.4;
+  }
+
+  // Activa la última imagen cuyo borde superior ya cruzó la línea de lectura.
+  function sync() {
+    queued = false;
+    var line = readingLine();
+    var active = 0;
+    images.forEach(function (img, i) {
+      if (img.getBoundingClientRect().top <= line) active = i;
+    });
+    select(Math.min(active, lines.length - 1));
+  }
+
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(sync);
+  }
+
+  function measureHeader() {
+    var fixed = header && /sticky|fixed/.test(getComputedStyle(header).position);
+    section.style.setProperty('--pp-top', (fixed ? header.offsetHeight : 0) + 'px');
+    queue();
+  }
+
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', measureHeader);
+  measureHeader();
+  select(0);
+</script>

@@ -109,6 +109,8 @@ Puedes verlas todas renderizadas en `/_styleguide` (local y staging). Otra clase
 | `mt-0`, `mt-2`, `mt-4`, `mt-6`, `mt-8`, `mt-12`, `mb-0`, `mb-2`, `mb-4`, `mb-6`, `mb-8`, `mb-12` | Márgenes verticales |
 
 ## Plantilla de ejemplo
+Hay secciones completas, con `<style>` y `<script>`, en `docs/designers/sections/`.
+
 ```html
 <section class="fe-section">
   <div class="fe-container">
